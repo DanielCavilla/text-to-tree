@@ -26,11 +26,11 @@ matplotlib.rcParams["svg.fonttype"] = "path"
 
 SEPARADOR = re.compile(r"\s*(?:->|-->|→|=>|›)\s*")
 
-FONT_SIZES = {0: 11.0, 1: 10.0, 2: 9.5}
-BOX_HEIGHTS = {0: 0.56, 1: 0.48, 2: 0.44}
-MIN_WIDTHS = {0: 1.65, 1: 1.15, 2: 0.95}
+FONT_SIZE = 11.0
+BOX_HEIGHT = 0.56
+MIN_WIDTH = 1.65
 PAD_X = 0.18
-FONT_WEIGHT = {0: "bold", 1: "normal", 2: "normal"}
+FONT_WEIGHT = "bold"
 
 LEVEL_GAP = 0.9
 H_GAP = 0.34
@@ -49,36 +49,12 @@ DIVIDER_COLOR = "#DCE3EA"
 ACCENT_COLOR = "#1F5A8C"
 
 PALETTES = [
-    {
-        "fill": ["#12395C", "#1F5A8C", "#2F7CB8"],
-        "border": ["#0A2439", "#12395C", "#1F5A8C"],
-        "edge": "#2F7CB8",
-    },
-    {
-        "fill": ["#0F3F45", "#176A73", "#1F8A94"],
-        "border": ["#08282C", "#0F3F45", "#176A73"],
-        "edge": "#1F8A94",
-    },
-    {
-        "fill": ["#123F2E", "#1D6448", "#2E8B65"],
-        "border": ["#0A281D", "#123F2E", "#1D6448"],
-        "edge": "#2E8B65",
-    },
-    {
-        "fill": ["#5A3B08", "#8A5A0A", "#A56712"],
-        "border": ["#3A2605", "#5A3B08", "#8A5A0A"],
-        "edge": "#A56712",
-    },
-    {
-        "fill": ["#4A1610", "#7B241B", "#A93226"],
-        "border": ["#2E0D09", "#4A1610", "#7B241B"],
-        "edge": "#A93226",
-    },
-    {
-        "fill": ["#3B1F52", "#5B2E7E", "#7D4BA8"],
-        "border": ["#251335", "#3B1F52", "#5B2E7E"],
-        "edge": "#7D4BA8",
-    },
+    {"fill": "#12395C", "border": "#0A2439", "edge": "#2F7CB8"},
+    {"fill": "#0F3F45", "border": "#08282C", "edge": "#1F8A94"},
+    {"fill": "#123F2E", "border": "#0A281D", "edge": "#2E8B65"},
+    {"fill": "#5A3B08", "border": "#3A2605", "edge": "#A56712"},
+    {"fill": "#4A1610", "border": "#2E0D09", "edge": "#A93226"},
+    {"fill": "#3B1F52", "border": "#251335", "edge": "#7D4BA8"},
 ]
 
 
@@ -158,11 +134,9 @@ def measure_nodes(roots: list[Node]) -> tuple[dict[int, float], dict[int, float]
     level_max_h: dict[int, float] = {}
     for root in roots:
         for node in walk(root):
-            ancho_texto = text_width_in(
-                node.name, FONT_SIZES[node.depth], FONT_WEIGHT[node.depth]
-            )
-            node.w = max(MIN_WIDTHS[node.depth], ancho_texto + 2 * PAD_X)
-            node.h = BOX_HEIGHTS[node.depth]
+            ancho_texto = text_width_in(node.name, FONT_SIZE, FONT_WEIGHT)
+            node.w = max(MIN_WIDTH, ancho_texto + 2 * PAD_X)
+            node.h = BOX_HEIGHT
             level_max_w[node.depth] = max(level_max_w.get(node.depth, 0.0), node.w)
             level_max_h[node.depth] = max(level_max_h.get(node.depth, 0.0), node.h)
     return level_max_w, level_max_h
@@ -241,8 +215,8 @@ def draw_edges(ax, node: Node) -> None:
             MplPath.CURVE4,
             MplPath.CURVE4,
         ]
-        alpha = 0.72 if child.depth == 1 else 0.58
-        lw = 1.7 if child.depth == 1 else 1.25
+        alpha = 0.72
+        lw = 1.7
         patch = PathPatch(
             MplPath(verts, codes),
             fill=False,
@@ -257,8 +231,8 @@ def draw_edges(ax, node: Node) -> None:
 
 
 def draw_boxes(ax, node: Node) -> None:
-    fill = node.palette["fill"][node.depth]
-    border = node.palette["border"][node.depth]
+    fill = node.palette["fill"]
+    border = node.palette["border"]
     shadow = [
         pe.withSimplePatchShadow(
             offset=(1.6, -1.6),
@@ -285,8 +259,8 @@ def draw_boxes(ax, node: Node) -> None:
         node.name,
         ha="center",
         va="center",
-        fontsize=FONT_SIZES[node.depth],
-        fontweight=FONT_WEIGHT[node.depth],
+        fontsize=FONT_SIZE,
+        fontweight=FONT_WEIGHT,
         color="#FFFFFF",
         zorder=3,
     )
