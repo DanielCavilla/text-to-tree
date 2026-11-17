@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import re
 import sys
 from dataclasses import dataclass, field
@@ -27,44 +28,56 @@ SEPARADOR = re.compile(r"\s*(?:->|-->|→|=>|›)\s*")
 
 FONT_SIZES = {0: 11.0, 1: 10.0, 2: 9.5}
 BOX_HEIGHTS = {0: 0.56, 1: 0.48, 2: 0.44}
-MIN_WIDTHS = {0: 1.7, 1: 1.15, 2: 0.95}
-PAD_X = 0.16
+MIN_WIDTHS = {0: 1.65, 1: 1.15, 2: 0.95}
+PAD_X = 0.18
 FONT_WEIGHT = {0: "bold", 1: "normal", 2: "normal"}
 
-LEVEL_GAP = 0.95
-V_GAP = 0.20
-ROOT_GAP = 0.62
-LEFT_MARGIN = 0.5
-RIGHT_MARGIN = 0.6
-TOP_MARGIN = 1.5
+LEVEL_GAP = 0.9
+H_GAP = 0.34
+ROOT_GAP = 0.8
+LEFT_MARGIN = 1.15
+RIGHT_MARGIN = 0.55
+TOP_MARGIN = 1.8
 BOTTOM_MARGIN = 0.55
 
 BACKGROUND = "#FFFFFF"
-TITLE_COLOR = "#111827"
-SUBTITLE_COLOR = "#6B7280"
+TITLE_COLOR = "#0F2A44"
+SUBTITLE_COLOR = "#4B5563"
+DATE_COLOR = "#6B7280"
 MUTED_COLOR = "#9CA3AF"
-DIVIDER_COLOR = "#E5E7EB"
+DIVIDER_COLOR = "#DCE3EA"
+ACCENT_COLOR = "#1F5A8C"
 
 PALETTES = [
     {
-        "fill": ["#1F4E79", "#2E75B6", "#D6EAF8"],
-        "border": ["#163A5A", "#1F4E79", "#9BC2E6"],
-        "edge": "#2E75B6",
+        "fill": ["#12395C", "#1F5A8C", "#2F7CB8"],
+        "border": ["#0A2439", "#12395C", "#1F5A8C"],
+        "edge": "#2F7CB8",
     },
     {
-        "fill": ["#145A32", "#28B463", "#D5F5E3"],
-        "border": ["#0E3D22", "#145A32", "#A9DFBF"],
-        "edge": "#28B463",
+        "fill": ["#0F3F45", "#176A73", "#1F8A94"],
+        "border": ["#08282C", "#0F3F45", "#176A73"],
+        "edge": "#1F8A94",
     },
     {
-        "fill": ["#7E5109", "#D68910", "#FDEBD0"],
-        "border": ["#5C3A06", "#7E5109", "#F5CBA7"],
-        "edge": "#D68910",
+        "fill": ["#123F2E", "#1D6448", "#2E8B65"],
+        "border": ["#0A281D", "#123F2E", "#1D6448"],
+        "edge": "#2E8B65",
     },
     {
-        "fill": ["#641E16", "#C0392B", "#FADBD8"],
-        "border": ["#4A1610", "#641E16", "#F1948A"],
-        "edge": "#C0392B",
+        "fill": ["#5A3B08", "#8A5A0A", "#A56712"],
+        "border": ["#3A2605", "#5A3B08", "#8A5A0A"],
+        "edge": "#A56712",
+    },
+    {
+        "fill": ["#4A1610", "#7B241B", "#A93226"],
+        "border": ["#2E0D09", "#4A1610", "#7B241B"],
+        "edge": "#A93226",
+    },
+    {
+        "fill": ["#3B1F52", "#5B2E7E", "#7D4BA8"],
+        "border": ["#251335", "#3B1F52", "#5B2E7E"],
+        "edge": "#7D4BA8",
     },
 ]
 
@@ -79,7 +92,7 @@ class Node:
     y: float = 0.0
     w: float = 0.0
     h: float = 0.0
-    subtree_h: float = 0.0
+    subtree_w: float = 0.0
     palette: dict = field(default_factory=dict)
 
 
@@ -149,26 +162,6 @@ def assign_palettes(roots: list[Node]) -> None:
             node.palette = palette
 
 
-def hex_to_rgb(color: str) -> tuple[float, float, float]:
-    color = color.lstrip("#")
-    r = int(color[0:2], 16) / 255.0
-    g = int(color[2:4], 16) / 255.0
-    b = int(color[4:6], 16) / 255.0
-    return r, g, b
-
-
-def relative_luminance(color: str) -> float:
-    def canal(c: float) -> float:
-        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-
-    r, g, b = (canal(c) for c in hex_to_rgb(color))
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
-
-
-def text_color(background: str) -> str:
-    return "#FFFFFF" if relative_luminance(background) < 0.30 else "#1F2937"
-
-
 def text_width_in(text: str, fontsize: float, weight: str) -> float:
     path = TextPath(
         (0.0, 0.0),
@@ -179,8 +172,9 @@ def text_width_in(text: str, fontsize: float, weight: str) -> float:
     return path.get_extents().width / 72.0
 
 
-def measure_nodes(roots: list[Node]) -> dict[int, float]:
+def measure_nodes(roots: list[Node]) -> tuple[dict[int, float], dict[int, float]]:
     level_max_w: dict[int, float] = {}
+    level_max_h: dict[int, float] = {}
     for root in roots:
         for node in walk(root):
             ancho_texto = text_width_in(
@@ -189,66 +183,75 @@ def measure_nodes(roots: list[Node]) -> dict[int, float]:
             node.w = max(MIN_WIDTHS[node.depth], ancho_texto + 2 * PAD_X)
             node.h = BOX_HEIGHTS[node.depth]
             level_max_w[node.depth] = max(level_max_w.get(node.depth, 0.0), node.w)
-    return level_max_w
+            level_max_h[node.depth] = max(level_max_h.get(node.depth, 0.0), node.h)
+    return level_max_w, level_max_h
 
 
-def compute_subtree_heights(node: Node) -> float:
+def compute_subtree_widths(node: Node) -> float:
     if not node.children:
-        node.subtree_h = node.h
-        return node.subtree_h
-    total = sum(compute_subtree_heights(child) for child in node.children)
-    total += V_GAP * (len(node.children) - 1)
-    node.subtree_h = max(node.h, total)
-    return node.subtree_h
+        node.subtree_w = node.w
+        return node.subtree_w
+    total = sum(compute_subtree_widths(child) for child in node.children)
+    total += H_GAP * (len(node.children) - 1)
+    node.subtree_w = max(node.w, total)
+    return node.subtree_w
 
 
 def assign_positions(
-    roots: list[Node], level_max_w: dict[int, float]
-) -> tuple[list[float], float, float]:
-    max_depth = max(level_max_w)
-    x_centers: list[float] = []
-    cursor_x = LEFT_MARGIN
-    for depth in range(max_depth + 1):
-        cursor_x += level_max_w[depth] / 2
-        x_centers.append(cursor_x)
-        cursor_x += level_max_w[depth] / 2 + LEVEL_GAP
-    total_width = cursor_x - LEVEL_GAP + RIGHT_MARGIN
-
-    def assign_y(node: Node, top: float) -> None:
-        node.x = x_centers[node.depth]
-        if not node.children:
-            node.y = top + node.subtree_h / 2
-            return
-        total = sum(child.subtree_h for child in node.children)
-        total += V_GAP * (len(node.children) - 1)
-        start = top + (node.subtree_h - total) / 2
-        cursor_y = start
-        for child in node.children:
-            assign_y(child, cursor_y)
-            cursor_y += child.subtree_h + V_GAP
-        node.y = sum(child.y for child in node.children) / len(node.children)
-
-    cursor_y = TOP_MARGIN
+    roots: list[Node], level_max_h: dict[int, float]
+) -> tuple[float, float, int, dict[int, float]]:
     for root in roots:
-        compute_subtree_heights(root)
-        assign_y(root, cursor_y)
-        cursor_y += root.subtree_h + ROOT_GAP
-    content_height = cursor_y - ROOT_GAP - TOP_MARGIN if roots else 0.0
-    total_height = TOP_MARGIN + content_height + BOTTOM_MARGIN
-    return x_centers, total_width, total_height
+        compute_subtree_widths(root)
+
+    def assign_x(node: Node, left: float) -> None:
+        if not node.children:
+            node.x = left + node.subtree_w / 2
+            return
+        children_total = sum(child.subtree_w for child in node.children)
+        children_total += H_GAP * (len(node.children) - 1)
+        cursor_x = left + (node.subtree_w - children_total) / 2
+        for child in node.children:
+            assign_x(child, cursor_x)
+            cursor_x += child.subtree_w + H_GAP
+        node.x = (node.children[0].x + node.children[-1].x) / 2
+
+    cursor_x = LEFT_MARGIN
+    for root in roots:
+        assign_x(root, cursor_x)
+        cursor_x += root.subtree_w + ROOT_GAP
+    if roots:
+        total_width = cursor_x - ROOT_GAP + RIGHT_MARGIN
+    else:
+        total_width = LEFT_MARGIN + RIGHT_MARGIN
+
+    max_depth = max(level_max_h)
+    level_y: dict[int, float] = {}
+    cursor_y = TOP_MARGIN
+    for depth in range(max_depth + 1):
+        altura = level_max_h[depth]
+        cursor_y += altura / 2
+        level_y[depth] = cursor_y
+        cursor_y += altura / 2 + LEVEL_GAP
+    total_height = cursor_y - LEVEL_GAP + BOTTOM_MARGIN
+
+    for root in roots:
+        for node in walk(root):
+            node.y = level_y[node.depth]
+
+    return total_width, total_height, max_depth, level_y
 
 
 def draw_edges(ax, node: Node) -> None:
     for child in node.children:
-        x1 = node.x + node.w / 2
-        y1 = node.y
-        x2 = child.x - child.w / 2
-        y2 = child.y
-        dx = x2 - x1
+        x1 = node.x
+        y1 = node.y + node.h / 2
+        x2 = child.x
+        y2 = child.y - child.h / 2
+        dy = y2 - y1
         verts = [
             (x1, y1),
-            (x1 + dx * 0.45, y1),
-            (x2 - dx * 0.45, y2),
+            (x1, y1 + dy * 0.45),
+            (x2, y2 - dy * 0.45),
             (x2, y2),
         ]
         codes = [
@@ -257,8 +260,8 @@ def draw_edges(ax, node: Node) -> None:
             MplPath.CURVE4,
             MplPath.CURVE4,
         ]
-        alpha = 0.62 if child.depth == 1 else 0.5
-        lw = 1.3 if child.depth == 1 else 1.05
+        alpha = 0.72 if child.depth == 1 else 0.58
+        lw = 1.7 if child.depth == 1 else 1.25
         patch = PathPatch(
             MplPath(verts, codes),
             fill=False,
@@ -277,9 +280,9 @@ def draw_boxes(ax, node: Node) -> None:
     border = node.palette["border"][node.depth]
     shadow = [
         pe.withSimplePatchShadow(
-            offset=(1.4, -1.4),
+            offset=(1.6, -1.6),
             shadow_rgbFace=(0, 0, 0),
-            alpha=0.16,
+            alpha=0.18,
             rho=0.95,
         )
     ]
@@ -288,7 +291,7 @@ def draw_boxes(ax, node: Node) -> None:
         node.w,
         node.h,
         boxstyle="round,pad=0,rounding_size=0.08",
-        linewidth=0.9,
+        linewidth=1.4,
         edgecolor=border,
         facecolor=fill,
         zorder=2,
@@ -303,85 +306,86 @@ def draw_boxes(ax, node: Node) -> None:
         va="center",
         fontsize=FONT_SIZES[node.depth],
         fontweight=FONT_WEIGHT[node.depth],
-        color=text_color(fill),
+        color="#FFFFFF",
         zorder=3,
     )
     for child in node.children:
         draw_boxes(ax, child)
 
 
-def draw_header(ax, x_centers, total_width, max_depth, n_materias, n_nodos, titulo):
+def draw_header(
+    ax, total_width, max_depth, n_materias, n_nodos, titulo, fecha
+):
+    center = total_width / 2
     ax.text(
-        LEFT_MARGIN,
-        0.45,
+        center,
+        0.55,
         titulo,
-        ha="left",
+        ha="center",
         va="center",
-        fontsize=20,
+        fontsize=22,
         fontweight="bold",
         color=TITLE_COLOR,
         zorder=5,
     )
+    ax.plot(
+        [center - 0.9, center + 0.9],
+        [0.82, 0.82],
+        color=ACCENT_COLOR,
+        lw=2.6,
+        solid_capstyle="round",
+        zorder=5,
+    )
     subtitulo = f"{n_materias} materias · {n_nodos} nodos · {max_depth + 1} capas"
     ax.text(
-        LEFT_MARGIN,
-        0.78,
+        center,
+        1.04,
         subtitulo,
-        ha="left",
+        ha="center",
         va="center",
-        fontsize=10.5,
+        fontsize=11,
         color=SUBTITLE_COLOR,
+        zorder=5,
+    )
+    ax.text(
+        center,
+        1.28,
+        f"Generado el {fecha}",
+        ha="center",
+        va="center",
+        fontsize=9.5,
+        color=DATE_COLOR,
         zorder=5,
     )
     ax.plot(
         [LEFT_MARGIN, total_width - RIGHT_MARGIN],
-        [1.12, 1.12],
+        [1.5, 1.5],
         color=DIVIDER_COLOR,
-        lw=0.9,
+        lw=1.0,
         zorder=4,
     )
+
+
+def draw_layer_labels(ax, level_y: dict[int, float], max_depth: int) -> None:
     for depth in range(max_depth + 1):
         ax.text(
-            x_centers[depth],
-            1.31,
+            0.2,
+            level_y[depth],
             f"CAPA {depth + 1}",
-            ha="center",
+            ha="left",
             va="center",
-            fontsize=8.5,
+            fontsize=8,
             fontweight="bold",
             color=MUTED_COLOR,
             zorder=5,
         )
 
 
-def draw_footer(ax, total_width, total_height):
-    y = total_height - BOTTOM_MARGIN / 2
-    ax.text(
-        LEFT_MARGIN,
-        y,
-        "Fuente: materias.txt · Jerarquía: jerarquia.txt",
-        ha="left",
-        va="center",
-        fontsize=7.5,
-        color=MUTED_COLOR,
-        zorder=5,
+def render(roots, titulo, n_materias, fecha):
+    _, level_max_h = measure_nodes(roots)
+    total_width, total_height, max_depth, level_y = assign_positions(
+        roots, level_max_h
     )
-    ax.text(
-        total_width - RIGHT_MARGIN,
-        y,
-        "Generado con generar_grafo.py",
-        ha="right",
-        va="center",
-        fontsize=7.5,
-        color=MUTED_COLOR,
-        zorder=5,
-    )
-
-
-def render(roots, titulo, n_materias):
-    level_max_w = measure_nodes(roots)
-    x_centers, total_width, total_height = assign_positions(roots, level_max_w)
-    max_depth = max(level_max_w)
     n_nodos = sum(1 for root in roots for _ in walk(root))
 
     fig = plt.figure(figsize=(total_width, total_height), dpi=100)
@@ -400,14 +404,14 @@ def render(roots, titulo, n_materias):
 
     draw_header(
         ax,
-        x_centers,
         total_width,
         max_depth,
         n_materias,
         n_nodos,
         titulo,
+        fecha,
     )
-    draw_footer(ax, total_width, total_height)
+    draw_layer_labels(ax, level_y, max_depth)
     return fig, total_width, total_height, max_depth, n_nodos
 
 
@@ -416,8 +420,7 @@ def exportar(fig, salida: Path, nombre: str, formatos, dpi: int, titulo: str):
     generados: list[Path] = []
     metadata = {
         "Title": titulo,
-        "Author": "generar_grafo.py",
-        "Subject": "Grafo jerárquico de materias de lingüística",
+        "Subject": "Árbol jerárquico de materias de lingüística",
         "Creator": "Matplotlib",
     }
     for formato in formatos:
@@ -455,9 +458,13 @@ def resolver_ruta(valor: str, base: Path) -> Path:
 
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Genera y exporta un grafo de tipo árbol a partir de materias.txt."
+        description="Genera y exporta un árbol de materias de lingüística."
     )
-    parser.add_argument("--materias", default="materias.txt", help="Lista de materias.")
+    parser.add_argument(
+        "--materias",
+        default=None,
+        help="Lista opcional de materias primarias. Si se omite, se usa materias.txt cuando exista.",
+    )
     parser.add_argument(
         "--jerarquia",
         default="jerarquia.txt",
@@ -473,18 +480,25 @@ def main(argv: Optional[list[str]] = None) -> int:
     )
     parser.add_argument(
         "--titulo",
-        default="Mapa de materias TerLexWeb",
+        default="Árbol de materias lingüísticas",
         help="Título del gráfico.",
     )
     args = parser.parse_args(argv)
 
     base = Path(__file__).resolve().parent
-    materias_path = resolver_ruta(args.materias, base)
     jerarquia_path = resolver_ruta(args.jerarquia, base)
-    if not materias_path.is_file():
-        parser.error(f"No se encontró el archivo de materias: {materias_path}")
     if not jerarquia_path.is_file():
         parser.error(f"No se encontró el archivo de jerarquía: {jerarquia_path}")
+
+    materias_path: Optional[Path] = None
+    if args.materias:
+        materias_path = resolver_ruta(args.materias, base)
+        if not materias_path.is_file():
+            parser.error(f"No se encontró el archivo de materias: {materias_path}")
+    else:
+        candidata = base / "materias.txt"
+        if candidata.is_file():
+            materias_path = candidata
 
     formatos = [f.strip().lower() for f in args.formato.split(",") if f.strip()]
     permitidos = {"png", "svg", "pdf"}
@@ -496,7 +510,7 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     paths = parse_hierarchy(jerarquia_path)
     roots = build_forest(paths)
-    materias = read_materias(materias_path)
+    materias = read_materias(materias_path) if materias_path else []
     faltantes = validate_and_complete(roots, materias)
     assign_palettes(roots)
 
@@ -505,8 +519,11 @@ def main(argv: Optional[list[str]] = None) -> int:
         for nombre in faltantes:
             print(f"  - {nombre}")
 
+    n_materias = len(materias) if materias else len(roots)
+    fecha = dt.date.today().strftime("%d/%m/%Y")
+
     fig, total_width, total_height, max_depth, n_nodos = render(
-        roots, args.titulo, len(materias)
+        roots, args.titulo, n_materias, fecha
     )
 
     salida = Path(args.salida) if args.salida else base / "salida"
@@ -514,8 +531,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     plt.close(fig)
 
     print(
-        f"Grafo: {len(materias)} materias · {n_nodos} nodos · {max_depth + 1} capas"
+        f"Árbol: {n_materias} materias · {n_nodos} nodos · {max_depth + 1} capas"
     )
+    print(f"Fecha: {fecha}")
     print(
         f"Dimensiones: {total_width:.2f} x {total_height:.2f} in "
         f"({int(round(total_width * args.dpi))} x {int(round(total_height * args.dpi))} px a {args.dpi} dpi)"
