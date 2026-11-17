@@ -1,21 +1,36 @@
-Sociolingüística -> Variación léxica -> Variación diatópica 
+Sociolingüística y dialectología
 Semántica
 Sintaxis
 Pragmática
 Análisis del discurso
 Morfología
 Terminología
+Terminografía
 Literatura
 Lingüística de corpus
 Fonética y fonología
-Traducción
+Traducción y traductología
 Neología
 Psicolingüística
 Lingüística clínica
+Filosofía
 Filosofía del lenguaje
 Etimología
-Lingüística computacional
+Lingüística computacional y PLN
 Documentación
+Antropología
 Antropología lingüística
-Teorías lingüísticas -> Lingüística cognitiva
-Teorías lingüísticas -> Gramática generativa
+Teorías lingüísticas
+Didáctica
+¿Enseñanza de lenguas?
+ELE
+Gramática
+FIlología
+Retórica
+Lógica
+Comunicación digital
+Lingüística contrastiva
+Lingüística digital
+Extranjerismos
+Historia y humanidades
+Lingüistica forense
