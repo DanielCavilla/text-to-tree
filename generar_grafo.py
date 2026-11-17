@@ -37,7 +37,7 @@ H_GAP = 0.34
 ROOT_GAP = 0.8
 LEFT_MARGIN = 1.15
 RIGHT_MARGIN = 0.55
-TOP_MARGIN = 1.8
+TOP_MARGIN = 2.9
 BOTTOM_MARGIN = 0.55
 
 BACKGROUND = "#FFFFFF"
@@ -319,49 +319,49 @@ def draw_header(
     center = total_width / 2
     ax.text(
         center,
-        0.55,
+        0.85,
         titulo,
         ha="center",
         va="center",
-        fontsize=22,
+        fontsize=44,
         fontweight="bold",
         color=TITLE_COLOR,
         zorder=5,
     )
     ax.plot(
-        [center - 0.9, center + 0.9],
-        [0.82, 0.82],
+        [center - 1.6, center + 1.6],
+        [1.48, 1.48],
         color=ACCENT_COLOR,
-        lw=2.6,
+        lw=4.0,
         solid_capstyle="round",
         zorder=5,
     )
     subtitulo = f"{n_materias} materias · {n_nodos} nodos · {max_depth + 1} capas"
     ax.text(
         center,
-        1.04,
+        1.9,
         subtitulo,
         ha="center",
         va="center",
-        fontsize=11,
+        fontsize=20,
         color=SUBTITLE_COLOR,
         zorder=5,
     )
     ax.text(
         center,
-        1.28,
+        2.35,
         f"Generado el {fecha}",
         ha="center",
         va="center",
-        fontsize=9.5,
+        fontsize=16,
         color=DATE_COLOR,
         zorder=5,
     )
     ax.plot(
         [LEFT_MARGIN, total_width - RIGHT_MARGIN],
-        [1.5, 1.5],
+        [2.7, 2.7],
         color=DIVIDER_COLOR,
-        lw=1.0,
+        lw=1.4,
         zorder=4,
     )
 
@@ -374,7 +374,7 @@ def draw_layer_labels(ax, level_y: dict[int, float], max_depth: int) -> None:
             f"CAPA {depth + 1}",
             ha="left",
             va="center",
-            fontsize=8,
+            fontsize=12,
             fontweight="bold",
             color=MUTED_COLOR,
             zorder=5,

@@ -70,7 +70,9 @@ Los archivos se guardan en la carpeta `salida` con el nombre indicado:
 - `grafo_materias.svg`
 - `grafo_materias.pdf`
 
-El encabezado del gráfico muestra el título centrado, el número de materias, nodos y
-capas, y la fecha de generación, también centrada. Cada nivel aparece identificado
+El encabezado del gráfico muestra, centrados y con tipografía destacada, el título
+(44 pt), el número de materias, nodos y capas (20 pt) y la fecha de generación
+(16 pt). El espacio superior del lienzo se reserva automáticamente para este
+encabezado, de modo que no se solapa con el árbol. Cada nivel aparece identificado
 como `CAPA 1`, `CAPA 2` y `CAPA 3`, y los nodos usan un color distinto por rama
 principal, con borde y texto blanco.
