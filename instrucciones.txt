@@ -1,0 +1,17 @@
+A partir de la información contenida en materia.txt, diseña un script que genere y exporte en alta calidad un grafo tipo árbol teniendo en cuenta la siguiente estructura:
+
+Lingüística computacional -> Semántica computacional -> Semántica vectorial
+
+En este caso "Lingüística computacional" es nodo padre de "Semántica computacional" y "Semántica vectorial"
+
+Ten cuenta las siguientes consideraciones:
+
+- Puede haber nodos padre que no tiene hijos.
+- No hay un nodo padre supremo, sino nodos capa 1, capa 2, capa 3.
+- Como máximo, puede haber tres niveles de profundidad (no es obligatorio que haya tres siempre).
+- Pude haber nodos hermanos. En ese caso, apareceran repetidos. Ejemplo: 
+
+Lingüística computacional -> Semántica computacional -> Semántica vectorial
+Lingüística computacional -> Procesamiento del habla -> Síntesis de voz
+
+En este caso, es un mismo nodo padre "Lingüística computacional" con dos nodos hijo: "Semántica computacional" (que tiene a su vez otro hijo: "Semántica vectorial") y "Procesamiento del habla" (que tiene otro hijo: "Síntesis de voz")
