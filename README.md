@@ -20,7 +20,9 @@ nodos se separan con `->` (también se aceptan `-->`, `→`, `=>` y `›`).
 
 ```text
 Sociolingüística -> Variación léxica -> Variación diatópica
-Teorías lingüísticas -> Lingüística cognitiva
+Lingüística computacional -> Procesamiento del habla
+Teorías lingüísticas -> Generativismo
+Teorías lingüísticas -> Estructuralismo
 Semántica
 ```
 
@@ -31,10 +33,7 @@ Reglas del formato:
 - Los nodos hermanos se declaran en líneas distintas.
 - Las líneas vacías y las que empiezan por `#` se ignoran.
 
-Opcionalmente, `materias.txt` puede contener la lista de materias primarias, una por
-línea. Si el archivo no existe, se usan directamente las materias de la primera capa
-de `jerarquia.txt`. Las materias de `materias.txt` que no aparezcan en la jerarquía se
-añaden como nodos de la primera capa.
+Las materias primarias son los nodos de la primera capa de `jerarquia.txt`.
 
 ## Uso
 
@@ -54,7 +53,6 @@ python generar_grafo.py --titulo "Árbol de materias lingüísticas"
 
 | Opción | Descripción | Valor por defecto |
 | --- | --- | --- |
-| `--materias` | Archivo opcional con la lista de materias primarias. | `materias.txt` si existe |
 | `--jerarquia` | Archivo con las ramas de la jerarquía. | `jerarquia.txt` |
 | `--salida` | Carpeta donde se guardan los archivos generados. | `salida` |
 | `--nombre` | Nombre base de los archivos de salida. | `grafo_materias` |

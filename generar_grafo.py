@@ -136,25 +136,6 @@ def build_forest(paths: list[list[str]]) -> list[Node]:
     return roots
 
 
-def read_materias(path: Path) -> list[str]:
-    materias: list[str] = []
-    for raw in path.read_text(encoding="utf-8").splitlines():
-        line = raw.strip()
-        if not line or line.startswith("#"):
-            continue
-        if line not in materias:
-            materias.append(line)
-    return materias
-
-
-def validate_and_complete(roots: list[Node], materias: list[str]) -> list[str]:
-    presentes = {node.name for root in roots for node in walk(root)}
-    faltantes = [m for m in materias if m not in presentes]
-    for name in faltantes:
-        roots.append(Node(name=name, depth=0))
-    return faltantes
-
-
 def assign_palettes(roots: list[Node]) -> None:
     for index, root in enumerate(roots):
         palette = PALETTES[index % len(PALETTES)]
@@ -461,11 +442,6 @@ def main(argv: Optional[list[str]] = None) -> int:
         description="Genera y exporta un árbol de materias de lingüística."
     )
     parser.add_argument(
-        "--materias",
-        default=None,
-        help="Lista opcional de materias primarias. Si se omite, se usa materias.txt cuando exista.",
-    )
-    parser.add_argument(
         "--jerarquia",
         default="jerarquia.txt",
         help="Ramas de la jerarquía separadas por '->'.",
@@ -490,16 +466,6 @@ def main(argv: Optional[list[str]] = None) -> int:
     if not jerarquia_path.is_file():
         parser.error(f"No se encontró el archivo de jerarquía: {jerarquia_path}")
 
-    materias_path: Optional[Path] = None
-    if args.materias:
-        materias_path = resolver_ruta(args.materias, base)
-        if not materias_path.is_file():
-            parser.error(f"No se encontró el archivo de materias: {materias_path}")
-    else:
-        candidata = base / "materias.txt"
-        if candidata.is_file():
-            materias_path = candidata
-
     formatos = [f.strip().lower() for f in args.formato.split(",") if f.strip()]
     permitidos = {"png", "svg", "pdf"}
     invalidos = [f for f in formatos if f not in permitidos]
@@ -510,16 +476,9 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     paths = parse_hierarchy(jerarquia_path)
     roots = build_forest(paths)
-    materias = read_materias(materias_path) if materias_path else []
-    faltantes = validate_and_complete(roots, materias)
     assign_palettes(roots)
 
-    if faltantes:
-        print("Aviso: materias sin jerarquía, añadidas como capa 1:")
-        for nombre in faltantes:
-            print(f"  - {nombre}")
-
-    n_materias = len(materias) if materias else len(roots)
+    n_materias = len(roots)
     fecha = dt.date.today().strftime("%d/%m/%Y")
 
     fig, total_width, total_height, max_depth, n_nodos = render(
