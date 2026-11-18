@@ -1,0 +1,168 @@
+:root {
+  --teal: #0B4A57;
+  --teal-dark: #083842;
+  --paper: #FBE8A6;
+  --ink: #111111;
+  --page: #E9E4D2;
+  --toolbar: #F4DC8B;
+  --white: #FFFFFF;
+  --footer-ink: #4A4326;
+  --hover: #FFF6D6;
+}
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  padding: 20px;
+  overflow: hidden;
+}
+#root { display: flex; }
+.frame {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  max-width: 1800px;
+  width: 100%;
+  margin: 0 auto;
+  border: 2px solid var(--teal-dark);
+  background: var(--paper);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .18);
+}
+header {
+  background: var(--teal);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 26px;
+  flex-wrap: wrap;
+}
+header h1 {
+  margin: 0;
+  font-size: clamp(18px, 2.2vw, 28px);
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+.meta { text-align: right; font-size: 13px; line-height: 1.45; opacity: .92; }
+.meta strong { font-size: 15px; }
+.toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 8px 26px;
+  background: var(--toolbar);
+  border-bottom: 1px solid rgba(0, 0, 0, .35);
+  font-size: 13px;
+}
+.toolbar button {
+  font: inherit;
+  font-weight: 700;
+  background: var(--white);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  padding: 3px 12px;
+  min-width: 34px;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.toolbar button:hover { background: var(--teal); color: var(--white); }
+.toolbar .zoom { min-width: 48px; text-align: center; font-weight: 700; }
+.toolbar .sep { width: 1px; align-self: stretch; background: rgba(0, 0, 0, .3); margin: 2px 4px; }
+.toolbar .hint { margin-left: auto; opacity: .7; }
+.toolbar button:disabled { opacity: .55; cursor: progress; }
+.toolbar .aviso { color: #8a1c1c; font-weight: 700; }
+.download { position: relative; }
+.download-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  background: var(--white);
+  border: 1.5px solid var(--ink);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .2);
+}
+.download-menu button { width: 100%; text-align: left; white-space: nowrap; }
+
+.viewport {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.viewport.dragging { cursor: grabbing; }
+.world { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.edge { fill: none; stroke: var(--ink); stroke-width: 1.6px; stroke-linejoin: miter; }
+
+.box {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--white);
+  border: 1.6px solid var(--ink);
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+  will-change: transform, opacity;
+  transition: background-color .18s ease;
+  outline: none;
+}
+.box.root { border: 2.6px solid var(--teal); }
+.box.has-children { cursor: pointer; }
+.box:hover { background: var(--hover); }
+.box:focus-visible { box-shadow: 0 0 0 3px var(--teal); }
+.label { pointer-events: none; }
+.mark {
+  position: absolute;
+  right: -14px;
+  top: 50%;
+  translate: 0 -50%;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 10px;
+  background: var(--white);
+  border: 1.2px solid var(--ink);
+  font-size: 14px;
+  line-height: 17px;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+  transition: background-color .18s ease, color .18s ease;
+}
+.mark em { font-style: normal; font-size: 11px; }
+.mark.closed { background: var(--teal); color: var(--white); border-color: var(--teal); }
+.error { padding: 24px; color: #8a1c1c; font-weight: 600; }
+footer {
+  padding: 6px 26px;
+  font-size: 12px;
+  color: var(--footer-ink);
+  border-top: 1px solid rgba(0, 0, 0, .25);
+  background: var(--toolbar);
+}
+@media (max-width: 720px) {
+  body { padding: 0; }
+  .frame { border-width: 0; }
+  .toolbar .hint { display: none; }
+  header, .toolbar { padding-left: 14px; padding-right: 14px; }
+}

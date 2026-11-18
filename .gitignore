@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node / Vite
+node_modules/
+dist/
+.vercel/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+.vercel
+.env*

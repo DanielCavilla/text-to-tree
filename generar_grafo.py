@@ -638,7 +638,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   }
   .viewport.dragging { cursor: grabbing; user-select: none; }
   svg { display: block; margin: 0 auto; }
-  .edge { fill: none; stroke: var(--ink); stroke-width: 1.6px; vector-effect: non-scaling-stroke; stroke-linejoin: miter; }
+  .edge { fill: none; stroke: var(--ink); stroke-width: 1.6px; vector-effect: non-scaling-stroke; stroke-linejoin: miter; pointer-events: none; }
   .box rect { fill: var(--white); stroke: var(--ink); stroke-width: 1.6px; vector-effect: non-scaling-stroke; }
   .box.root rect { stroke: var(--teal); stroke-width: 2.6px; }
   .box text {
@@ -649,7 +649,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     text-anchor: middle;
     dominant-baseline: central;
   }
-  .box:hover rect { fill: #FFF6D6; }
   footer {
     padding: 6px 26px;
     font-size: 12px;
@@ -691,27 +690,41 @@ __BOXES__
 (function () {
   var vp = document.getElementById("vp"), svg = document.getElementById("svg");
   var label = document.getElementById("zoom");
-  var BASE = __VW__ * 96, scale = 1;
+  var ancho = svg.viewBox.baseVal.width * 96, scale = 1;
+
+  function setSize() { svg.style.width = ancho * scale + "px"; }
   function apply(s, keepCenter) {
-    var cx = (vp.scrollLeft + vp.clientWidth / 2) / (BASE * scale);
+    var frac = (vp.scrollLeft + vp.clientWidth / 2) / (ancho * scale);
     scale = Math.min(3, Math.max(0.1, s));
-    svg.style.width = (BASE * scale) + "px";
+    setSize();
     label.textContent = Math.round(scale * 100) + "%";
-    if (keepCenter) vp.scrollLeft = cx * BASE * scale - vp.clientWidth / 2;
+    if (keepCenter) vp.scrollLeft = frac * ancho * scale - vp.clientWidth / 2;
   }
   document.getElementById("in").onclick = function () { apply(scale * 1.2, true); };
   document.getElementById("out").onclick = function () { apply(scale / 1.2, true); };
   document.getElementById("one").onclick = function () { apply(1, true); };
-  document.getElementById("fit").onclick = function () { apply((vp.clientWidth - 24) / BASE, false); vp.scrollLeft = 0; };
+  document.getElementById("fit").onclick = function () {
+    apply((vp.clientWidth - 24) / ancho, false);
+    vp.scrollLeft = 0;
+  };
   vp.addEventListener("wheel", function (e) {
-    if (!e.ctrlKey) return;
     e.preventDefault();
-    apply(scale * (e.deltaY < 0 ? 1.1 : 1 / 1.1), true);
+    if (e.ctrlKey || e.metaKey) apply(scale * (e.deltaY < 0 ? 1.1 : 1 / 1.1), true);
+    else { vp.scrollLeft += e.deltaX; vp.scrollTop += e.deltaY; }
   }, { passive: false });
   var down = false, sx, sy, sl, st;
-  vp.addEventListener("mousedown", function (e) { down = true; sx = e.clientX; sy = e.clientY; sl = vp.scrollLeft; st = vp.scrollTop; vp.classList.add("dragging"); });
+  vp.addEventListener("mousedown", function (e) {
+    if (e.button !== 0) return;
+    down = true;
+    sx = e.clientX; sy = e.clientY; sl = vp.scrollLeft; st = vp.scrollTop;
+    vp.classList.add("dragging");
+  });
   window.addEventListener("mouseup", function () { down = false; vp.classList.remove("dragging"); });
-  window.addEventListener("mousemove", function (e) { if (!down) return; vp.scrollLeft = sl - (e.clientX - sx); vp.scrollTop = st - (e.clientY - sy); });
+  window.addEventListener("mousemove", function (e) {
+    if (!down) return;
+    vp.scrollLeft = sl - (e.clientX - sx);
+    vp.scrollTop = st - (e.clientY - sy);
+  });
   apply(1, false);
 })();
 </script>
@@ -755,7 +768,8 @@ def generar_html(roots, titulo, n_materias, n_nodos, n_capas, fecha, ruta: Path)
         name = html_lib.escape(n.name)
         cls = "box root" if n.depth == 0 else "box"
         boxes.append(
-            f'      <g class="{cls}"><title>{name}</title>'
+            f'      <g class="{cls}">'
+            f'<title>{name}</title>'
             f'<rect x="{f(n.x - n.w / 2 - ox)}" y="{f(n.y - n.h / 2 - oy)}" '
             f'width="{f(n.w)}" height="{f(n.h)}"/>'
             f'<text x="{f(n.x - ox)}" y="{f(n.y - oy)}">{name}</text></g>'
