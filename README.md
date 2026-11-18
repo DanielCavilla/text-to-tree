@@ -28,7 +28,7 @@ Semántica
 
 Reglas del formato:
 
-- Se permiten como máximo tres niveles: `capa 1 -> capa 2 -> capa 3`.
+- Puedes usar tantos niveles como necesites: `capa 1 -> capa 2 -> capa 3 -> ...`.
 - Una línea con un único nodo representa una materia primaria sin hijos.
 - Los nodos hermanos se declaran en líneas distintas.
 - Las líneas vacías y las que empiezan por `#` se ignoran.

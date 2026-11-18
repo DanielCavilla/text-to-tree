@@ -87,10 +87,6 @@ def parse_hierarchy(path: Path) -> list[list[str]]:
         parts = [p.strip() for p in SEPARADOR.split(line)]
         if any(not p for p in parts):
             raise ValueError(f"Línea {numero} con nodo vacío: {raw!r}")
-        if len(parts) > 3:
-            raise ValueError(
-                f"Línea {numero} supera los 3 niveles permitidos: {raw!r}"
-            )
         paths.append(parts)
     if not paths:
         raise ValueError(f"La jerarquía {path} no contiene ninguna rama válida.")
