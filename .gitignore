@@ -1,17 +1,11 @@
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-
 # Node / Vite
 node_modules/
 dist/
+
+# Vercel
 .vercel/
+.env*
 
 # Sistema operativo
 .DS_Store
 Thumbs.db
-
-.vercel
-.env*

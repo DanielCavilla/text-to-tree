@@ -1,8 +1,8 @@
 # ⚛️ Grafo de materias (React + Vite)
 
-App web del árbol generado por `generar_grafo.py`, desplegada en Vercel. Es la
-interfaz principal: animaciones fluidas, zoom, paneo, nodos plegables y
-descarga de archivos estáticos.
+App web para visualizar el árbol de `jerarquia.txt`, desplegada en Vercel:
+animaciones fluidas, zoom, paneo, nodos plegables y descarga de archivos
+estáticos.
 
 Para una descripción completa del repositorio, consulta el
 [README principal](../README.md).
@@ -28,7 +28,7 @@ grafo-app/
 
 No hay copia local de la jerarquía: `src/App.tsx` importa directamente
 `../jerarquia.txt` (la única fuente de datos del repositorio). Edita ese archivo
-en la raíz para cambiar el árbol; el script Python usa el mismo archivo.
+en la raíz para cambiar el árbol.
 
 ## ⬇️ Descargas
 
