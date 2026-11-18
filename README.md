@@ -1,10 +1,10 @@
-# Árbol de materias lingüísticas
+# 🌳 Árbol de materias lingüísticas
 
 Script que genera un árbol jerárquico de materias de lingüística y lo exporta como
 imagen PNG, SVG y PDF. Las materias primarias se distribuyen horizontalmente y sus
 nodos hijos descienden por niveles, con un estilo de árbol sintáctico.
 
-## Requisitos
+## 📋 Requisitos
 
 - Python 3.10 o superior.
 - `matplotlib` 3.8 o superior.
@@ -13,7 +13,7 @@ nodos hijos descienden por niveles, con un estilo de árbol sintáctico.
 pip install -r requirements.txt
 ```
 
-## Entrada
+## 📥 Entrada
 
 El archivo `jerarquia.txt` define las ramas del árbol. Cada línea es una rama y los
 nodos se separan con `->` (también se aceptan `-->`, `→`, `=>` y `›`).
@@ -35,7 +35,7 @@ Reglas del formato:
 
 Las materias primarias son los nodos de la primera capa de `jerarquia.txt`.
 
-## Uso
+## 🚀 Uso
 
 ```bash
 python generar_grafo.py
@@ -49,7 +49,7 @@ python generar_grafo.py --salida salida --nombre arbol_materias
 python generar_grafo.py --titulo "Árbol de materias lingüísticas"
 ```
 
-## Opciones
+## ⚙️ Opciones
 
 | Opción | Descripción | Valor por defecto |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ python generar_grafo.py --titulo "Árbol de materias lingüísticas"
 | `--formato` | Formatos separados por comas: `png`, `svg`, `pdf`. | `png,svg,pdf` |
 | `--titulo` | Título del gráfico. | `Árbol de materias lingüísticas` |
 
-## Salida
+## 📤 Salida
 
 Los archivos se guardan en la carpeta `salida` con el nombre indicado:
 
