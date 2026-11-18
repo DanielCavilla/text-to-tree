@@ -1,9 +1,11 @@
-# 🌳 Árbol de materias lingüísticas
+# 🌳 Árbol de materias
 
-Script que genera un árbol jerárquico de materias de lingüística y lo exporta como
-PNG, SVG, PDF y HTML interactivo. Las materias primarias se distribuyen
+Script que genera un árbol jerárquico de materias de cualquier disciplina y lo
+exporta como PNG, SVG, PDF y HTML interactivo. Sirve igual para organizar un plan
+de estudios, un esquema de biología, la estructura de un proyecto, un catálogo o
+cualquier conjunto de temas. Las materias primarias se distribuyen
 horizontalmente y sus nodos hijos descienden por niveles, con un estilo de árbol
-sintáctico y un diseño común en todos los formatos.
+clásico y un diseño común en todos los formatos.
 
 ## 📋 Requisitos
 
@@ -20,11 +22,11 @@ El archivo `jerarquia.txt` define las ramas del árbol. Cada línea es una rama 
 nodos se separan con `->` (también se aceptan `-->`, `→`, `=>` y `›`).
 
 ```text
-Sociolingüística -> Variación léxica -> Variación diatópica
-Lingüística computacional -> Procesamiento del habla
-Teorías lingüísticas -> Generativismo
-Teorías lingüísticas -> Estructuralismo
-Semántica
+Lingüística -> Lingüística computacional -> Procesamiento del habla
+Informática -> Desarrollo web -> Backend
+Informática -> Ciberseguridad
+Biología -> Zoología
+Matemáticas
 ```
 
 Reglas del formato:
@@ -34,7 +36,10 @@ Reglas del formato:
 - Los nodos hermanos se declaran en líneas distintas.
 - Las líneas vacías y las que empiezan por `#` se ignoran.
 
-Las materias primarias son los nodos de la primera capa de `jerarquia.txt`.
+El contenido no está ligado a ningún campo: sustituye `jerarquia.txt` por tus
+propias ramas (materias, temas, categorías, fases, conceptos...). El archivo
+incluido es solo un ejemplo. Las materias primarias son los nodos de la primera
+capa de `jerarquia.txt`.
 
 ## 🚀 Uso
 
@@ -48,7 +53,7 @@ Ejemplos con opciones:
 python generar_grafo.py --formato png --dpi 300
 python generar_grafo.py --formato html
 python generar_grafo.py --salida salida --nombre arbol_materias
-python generar_grafo.py --titulo "Árbol de materias lingüísticas"
+python generar_grafo.py --titulo "Árbol de materias"
 ```
 
 ## ⚙️ Opciones
@@ -60,7 +65,7 @@ python generar_grafo.py --titulo "Árbol de materias lingüísticas"
 | `--nombre` | Nombre base de los archivos de salida. | `grafo_materias` |
 | `--dpi` | Resolución del PNG. | `300` |
 | `--formato` | Formatos separados por comas: `png`, `svg`, `pdf`, `html`. | `png,svg,pdf,html` |
-| `--titulo` | Título del gráfico. | `Árbol de materias lingüísticas` |
+| `--titulo` | Título del gráfico. | `Árbol de materias` |
 
 ## 📤 Salida
 

@@ -524,7 +524,7 @@ def exportar(fig, salida: Path, nombre: str, formatos, dpi: int, titulo: str):
     generados: list[Path] = []
     metadata = {
         "Title": titulo,
-        "Subject": "Árbol jerárquico de materias de lingüística",
+        "Subject": "Árbol jerárquico de materias",
         "Creator": "Matplotlib",
     }
     for formato in formatos:
@@ -797,7 +797,7 @@ def resolver_ruta(valor: str, base: Path) -> Path:
 
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Genera y exporta un árbol de materias de lingüística."
+        description="Genera y exporta un árbol jerárquico de materias."
     )
     parser.add_argument(
         "--jerarquia",
@@ -814,7 +814,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     )
     parser.add_argument(
         "--titulo",
-        default="Árbol de materias lingüísticas",
+        default="Árbol de materias",
         help="Título del gráfico.",
     )
     args = parser.parse_args(argv)
