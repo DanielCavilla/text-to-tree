@@ -114,6 +114,28 @@ header h1 {
 }
 .download-menu button { width: 100%; text-align: left; white-space: nowrap; }
 
+.ayuda {
+  padding: 12px 26px;
+  background: var(--white);
+  border-bottom: 1px solid rgba(0, 0, 0, .35);
+  font-size: 13px;
+  line-height: 1.5;
+  max-height: 230px;
+  overflow: auto;
+}
+.ayuda h2 { margin: 0 0 6px; font-size: 14px; }
+.ayuda p { margin: 6px 0; }
+.ayuda ol { margin: 0; padding-left: 20px; }
+.ayuda code { background: var(--toolbar); padding: 0 3px; }
+.ayuda pre {
+  margin: 4px 0;
+  padding: 8px 10px;
+  background: var(--page);
+  border: 1px solid rgba(0, 0, 0, .25);
+  white-space: pre-wrap;
+  font-family: Consolas, "Courier New", monospace;
+}
+
 .viewport {
   flex: 1;
   min-height: 0;
@@ -185,7 +207,7 @@ footer {
   body { padding: 0; }
   .frame { border-width: 0; }
   .toolbar .hint { display: none; }
-  header, .toolbar { padding-left: 14px; padding-right: 14px; }
+  header, .toolbar, .ayuda { padding-left: 14px; padding-right: 14px; }
   header { grid-template-columns: 1fr; justify-items: center; gap: 8px; }
   header h1, .meta { grid-column: 1; }
   .meta { justify-self: center; text-align: center; }

@@ -45,6 +45,7 @@ export default function App() {
   const [delays, setDelays] = useState<number[]>(() => tree.nodes.map(() => 0));
   const [dragging, setDragging] = useState(false);
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const [ayudaAbierta, setAyudaAbierta] = useState(false);
   const [descargando, setDescargando] = useState<Formato | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [actualizando, setActualizando] = useState(false);
@@ -315,6 +316,13 @@ export default function App() {
         >
           {actualizando ? "Actualizando…" : "Actualizar grafo"}
         </button>
+        <button
+          onClick={() => setAyudaAbierta((abierta) => !abierta)}
+          aria-expanded={ayudaAbierta}
+          title="Ver instrucciones para preparar el TXT"
+        >
+          {ayudaAbierta ? "Ayuda ▴" : "Ayuda ▾"}
+        </button>
         <span className="sep" />
         <div className="download">
           <button
@@ -341,6 +349,28 @@ export default function App() {
         {aviso && <span className="aviso" role="alert">{aviso}</span>}
         <span className="hint">Clic en un nodo para plegarlo · Arrastra · Ctrl + rueda o pellizco para zoom</span>
       </div>
+
+      {ayudaAbierta && (
+        <section className="ayuda" aria-label="Instrucciones para cargar un TXT">
+          <h2>Cómo preparar el TXT</h2>
+          <ol>
+            <li>Escribe <strong>una rama por línea</strong>, desde la raíz hasta las hojas.</li>
+            <li>
+              Separa los niveles con <code>-&gt;</code> (también valen <code>--&gt;</code>, <code>→</code>,{" "}
+              <code>=&gt;</code> y <code>›</code>).
+            </li>
+            <li>Las líneas vacías y las que empiezan por <code>#</code> se ignoran.</li>
+            <li>
+              Selecciona el archivo <code>.txt</code> en la barra y pulsa <strong>Actualizar grafo</strong>.
+            </li>
+          </ol>
+          <p>Ejemplo:</p>
+          <pre>{`Lenguaje -> Fonética
+Lenguaje -> Morfología -> Flexión
+Literatura -> Siglo XX -> Novela`}</pre>
+          <p>Los nodos con el mismo nombre en un mismo nivel se unen automáticamente.</p>
+        </section>
+      )}
 
       <div
         className={"viewport" + (dragging ? " dragging" : "")}
