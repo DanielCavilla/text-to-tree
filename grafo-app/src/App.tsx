@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { animate, motion, useMotionValue } from "framer-motion";
 import raw from "../../jerarquia.txt?raw";
-import { NOMBRE_ARCHIVO, TITULO } from "./config";
+import { AUTOR, NOMBRE_ARCHIVO, TITULO } from "./config";
 import { FORMATOS, descargar, type Formato } from "./exportar";
-import { buildTree, C, computeDelays, computeLayout, edgePath, parseHierarchy, type Layout } from "./tree";
+import { buildTree, C, computeDelays, computeLayout, edgePath, parseHierarchy, type Layout, type Tree } from "./tree";
 
 const EASE = [0.32, 0.72, 0, 1] as const;
 const DUR = 0.55;
@@ -12,13 +12,13 @@ const MAX_S = 3;
 const REDUCED =
   typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-let tree: ReturnType<typeof buildTree>;
-let parseError: string | null = null;
+let treeInicial: Tree;
+let parseErrorInicial: string | null = null;
 try {
-  tree = buildTree(parseHierarchy(raw));
+  treeInicial = buildTree(parseHierarchy(raw));
 } catch (e) {
-  parseError = (e as Error).message;
-  tree = { nodes: [], roots: [], maxDepth: 0 };
+  parseErrorInicial = (e as Error).message;
+  treeInicial = { nodes: [], roots: [], maxDepth: 0 };
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -38,13 +38,17 @@ function fitTarget(l: Layout, vw: number, vh: number) {
 }
 
 export default function App() {
+  const [tree, setTree] = useState<Tree>(treeInicial);
+  const [error, setError] = useState<string | null>(parseErrorInicial);
+  const [archivo, setArchivo] = useState<File | null>(null);
   const [collapsed, setCollapsed] = useState<Set<number>>(() => new Set());
   const [delays, setDelays] = useState<number[]>(() => tree.nodes.map(() => 0));
   const [dragging, setDragging] = useState(false);
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [descargando, setDescargando] = useState<Formato | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
-  const layout = useMemo(() => computeLayout(tree, collapsed), [collapsed]);
+  const [actualizando, setActualizando] = useState(false);
+  const layout = useMemo(() => computeLayout(tree, collapsed), [tree, collapsed]);
 
   const vpRef = useRef<HTMLDivElement>(null);
   const zoomRef = useRef<HTMLSpanElement>(null);
@@ -237,11 +241,32 @@ export default function App() {
         stats,
         fecha,
         nombre: NOMBRE_ARCHIVO,
+        autor: AUTOR,
       });
     } catch (e) {
       setAviso(`No se pudo generar el ${formato.toUpperCase()}: ${(e as Error).message}`);
     } finally {
       setDescargando(null);
+    }
+  };
+
+  const cargarArchivo = async () => {
+    if (!archivo) return;
+    setAviso(null);
+    setActualizando(true);
+    try {
+      const texto = await archivo.text();
+      const nuevo = buildTree(parseHierarchy(texto));
+      const nl = computeLayout(nuevo, new Set());
+      setTree(nuevo);
+      setError(null);
+      setCollapsed(new Set());
+      setDelays(nuevo.nodes.map(() => 0));
+      fit(nl, true);
+    } catch (e) {
+      setAviso(`No se pudo actualizar el grafo: ${(e as Error).message}`);
+    } finally {
+      setActualizando(false);
     }
   };
 
@@ -276,6 +301,21 @@ export default function App() {
         <button onClick={expandAll}>Expandir todo</button>
         <button onClick={collapseAll}>Contraer todo</button>
         <span className="sep" />
+        <input
+          className="archivo"
+          type="file"
+          accept=".txt,text/plain"
+          aria-label="Archivo TXT de jerarquía"
+          onChange={(e) => setArchivo(e.target.files?.[0] ?? null)}
+        />
+        <button
+          onClick={cargarArchivo}
+          disabled={!archivo || actualizando}
+          title="Reemplazar el grafo con el TXT seleccionado"
+        >
+          {actualizando ? "Actualizando…" : "Actualizar grafo"}
+        </button>
+        <span className="sep" />
         <div className="download">
           <button
             onClick={() => setMenuAbierto((abierto) => !abierto)}
@@ -292,9 +332,7 @@ export default function App() {
                   disabled={descargando !== null}
                   onClick={() => alDescargar(formato)}
                 >
-                  {descargando === formato
-                    ? "Generando…"
-                    : `${formato.toUpperCase()}${formato === "html" ? " (interactivo)" : ""}`}
+                  {descargando === formato ? "Generando…" : formato.toUpperCase()}
                 </button>
               ))}
             </div>
@@ -309,8 +347,8 @@ export default function App() {
         ref={vpRef}
         onPointerDown={onPointerDown}
       >
-        {parseError ? (
-          <p className="error">{parseError}</p>
+        {error ? (
+          <p className="error">{error}</p>
         ) : (
           <motion.div className="world" style={{ x: px, y: py, scale: ps, originX: 0, originY: 0 }}>
             <svg className="edges" width="1" height="1">
@@ -376,7 +414,7 @@ export default function App() {
           </motion.div>
         )}
       </div>
-      <footer>{TITULO} · {stats}</footer>
+      <footer>{TITULO} · {stats} · Autor: {AUTOR}</footer>
     </div>
   );
 }

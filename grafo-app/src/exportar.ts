@@ -63,6 +63,7 @@ export interface DatosExportacion {
   stats: string;
   fecha: string;
   nombre: string;
+  autor: string;
 }
 
 export function construirHtml(tree: Tree, layout: Layout, datos: DatosExportacion): string {
@@ -81,9 +82,9 @@ export function construirHtml(tree: Tree, layout: Layout, datos: DatosExportacio
   html, body { height: 100%; margin: 0; }
   body { background: ${COLOR.paper}; color: ${COLOR.ink}; font-family: "Segoe UI", Arial, Helvetica, sans-serif; padding: 20px; }
   .frame { height: 100%; display: flex; flex-direction: column; border: 2px solid ${COLOR.tealDark}; background: ${COLOR.paper}; }
-  header { background: ${COLOR.teal}; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 26px; flex-wrap: wrap; }
-  header h1 { margin: 0; font-size: clamp(18px, 2.2vw, 28px); text-transform: uppercase; letter-spacing: .02em; }
-  .meta { text-align: right; font-size: 13px; line-height: 1.45; }
+  header { background: ${COLOR.teal}; color: #fff; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; padding: 14px 26px; }
+  header h1 { grid-column: 2; margin: 0; font-size: clamp(18px, 2.2vw, 28px); text-transform: uppercase; letter-spacing: .02em; text-align: center; }
+  .meta { grid-column: 3; justify-self: end; text-align: right; font-size: 13px; line-height: 1.45; }
   .bar { display: flex; gap: 8px; align-items: center; padding: 8px 26px; background: #F4DC8B; border-bottom: 1px solid rgba(0,0,0,.35); font-size: 13px; }
   .bar button { font: inherit; font-weight: 700; background: #fff; color: ${COLOR.ink}; border: 1.5px solid ${COLOR.ink}; padding: 3px 12px; min-width: 34px; cursor: pointer; }
   .bar button:hover { background: ${COLOR.teal}; color: #fff; }
@@ -93,7 +94,7 @@ export function construirHtml(tree: Tree, layout: Layout, datos: DatosExportacio
   .viewport.grabbing { cursor: grabbing; }
   .world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
   footer { padding: 6px 26px; font-size: 12px; color: #4A4326; border-top: 1px solid rgba(0,0,0,.25); background: #F4DC8B; }
-  @media (max-width: 720px) { body { padding: 0; } .frame { border-width: 0; } .hint { display: none; } }
+  @media (max-width: 720px) { body { padding: 0; } .frame { border-width: 0; } .hint { display: none; } header { grid-template-columns: 1fr; justify-items: center; } header h1, .meta { grid-column: 1; } .meta { justify-self: center; text-align: center; } }
   @media print { body { padding: 0; } .bar { display: none; } .viewport { overflow: visible; } }
 </style>
 </head>
@@ -112,7 +113,7 @@ export function construirHtml(tree: Tree, layout: Layout, datos: DatosExportacio
     <span class="hint">Arrastra para desplazar · Ctrl + rueda para zoom</span>
   </div>
   <div class="viewport" id="vp"><div class="world" id="world">${svg}</div></div>
-  <footer>${esc(datos.titulo)} · ${esc(datos.stats)}</footer>
+  <footer>${esc(datos.titulo)} · ${esc(datos.stats)} · Autor: ${esc(datos.autor)}</footer>
 </div>
 <script>
 (function () {

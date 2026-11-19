@@ -1,2 +1,3 @@
-export const TITULO = "Árbol de materias";
+export const TITULO = "Text-to-Tree";
+export const AUTOR = "Daniel Cavilla Molina";
 export const NOMBRE_ARCHIVO = "grafo_materias";
