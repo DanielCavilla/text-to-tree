@@ -53,10 +53,9 @@ mismo archivo, así que un cambio se refleja directamente en la web.
 
 ## ⚛️ App web
 
-React + Vite + Framer Motion. Incluye paneo con ratón/dedo, zoom con rueda
-(Ctrl/⌘) o pellizco, ajustar/100 %, expandir y contraer todo, marcadores con el
-número de descendientes ocultos, acceso por teclado y respeto a
-`prefers-reduced-motion`.
+React + Vite + Framer Motion. Incluye paneo con ratón/dedo, zoom con rueda o
+pellizco, ajustar/100 %, expandir y contraer todo, marcadores con el número de
+descendientes ocultos, acceso por teclado y respeto a `prefers-reduced-motion`.
 
 ### Requisitos y uso local
 
@@ -76,11 +75,11 @@ El botón **Descargar** de la barra de herramientas ofrece cuatro archivos
 estáticos, generados en el navegador a partir del árbol completo (los nodos que
 estén plegados en pantalla no afectan al archivo):
 
-- `grafo_materias.png`
-- `grafo_materias.svg`
-- `grafo_materias.pdf`
-- `grafo_materias.html` (zoom, desplazamiento y ajuste al ancho desde el
-  navegador; sin animaciones ni nodos plegables)
+- `grafo_text-to-tree.png`
+- `grafo_text-to-tree.svg`
+- `grafo_text-to-tree.pdf`
+- `grafo_text-to-tree.html` (zoom con rueda, paneo con arrastre y ajuste al
+  ancho desde el navegador; sin animaciones ni nodos plegables)
 
 Se pueden abrir, imprimir o compartir sin necesidad de la app. El nombre base
 se cambia en `grafo-app/src/config.ts` (`NOMBRE_ARCHIVO`).
