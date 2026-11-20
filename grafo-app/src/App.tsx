@@ -153,20 +153,16 @@ export default function App() {
   const collapseAll = () =>
     applyCollapsed(new Set(tree.roots.filter((r) => tree.nodes[r].children.length)), null);
 
-  // Rueda: Ctrl/⌘ (o pellizco del trackpad) = zoom; rueda normal = desplazar.
+  // Rueda: zoom centrado en el puntero.
   useEffect(() => {
     const el = vpRef.current!;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       stopAnims();
-      if (e.ctrlKey || e.metaKey) {
-        const r = el.getBoundingClientRect();
-        const k = Math.abs(e.deltaY) > 50 ? 0.0012 : 0.01;
-        zoomAt(Math.exp(-e.deltaY * k), e.clientX - r.left, e.clientY - r.top);
-      } else {
-        px.set(px.get() - e.deltaX);
-        py.set(py.get() - e.deltaY);
-      }
+      const r = el.getBoundingClientRect();
+      const delta = e.deltaY || e.deltaX;
+      const k = Math.abs(delta) > 50 ? 0.0012 : 0.01;
+      zoomAt(Math.exp(-delta * k), e.clientX - r.left, e.clientY - r.top);
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);

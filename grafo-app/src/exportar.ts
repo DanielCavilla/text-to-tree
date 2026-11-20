@@ -143,10 +143,10 @@ export function construirHtml(tree: Tree, layout: Layout, datos: DatosExportacio
   document.getElementById("fit").onclick = fit;
   vp.addEventListener("wheel", function (e) {
     e.preventDefault();
-    if (e.ctrlKey || e.metaKey) {
-      var r = vp.getBoundingClientRect();
-      zoom(Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
-    } else { x -= e.deltaX; y -= e.deltaY; paint(); }
+    var r = vp.getBoundingClientRect();
+    var delta = e.deltaY || e.deltaX;
+    var k = Math.abs(delta) > 50 ? 0.0012 : 0.01;
+    zoom(Math.exp(-delta * k), e.clientX - r.left, e.clientY - r.top);
   }, { passive: false });
   var last = null;
   vp.addEventListener("pointerdown", function (e) {

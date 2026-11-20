@@ -120,8 +120,6 @@ header h1 {
   border-bottom: 1px solid rgba(0, 0, 0, .35);
   font-size: 13px;
   line-height: 1.5;
-  max-height: 230px;
-  overflow: auto;
 }
 .ayuda h2 { margin: 0 0 6px; font-size: 14px; }
 .ayuda p { margin: 6px 0; }
