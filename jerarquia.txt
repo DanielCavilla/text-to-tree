@@ -4,24 +4,25 @@ Sintaxis
 Pragmática
 Análisis del discurso
 Morfología
-Terminología
-Terminografía
-Literatura
+Terminología -> Terminografía
+Filología -> Literatura
+Filología -> Gramática
 Lingüística de corpus
 Fonética y fonología
 Traducción y traductología
 Neología
-Psicolingüística
+Psicolingüística 
 Lingüística clínica
+Neurolingüística y biolingüística 
+Lingüística experimental
 Filosofía -> Filosofía del lenguaje
 Etimología
 Lingüística computacional y PLN
 Documentación
 Antropología -> Antropología lingüística
 Teorías lingüísticas
+Didáctica -> Enseñanza de lenguas
 Didáctica -> Enseñanza de lenguas -> ELE
-Gramática
-FIlología
 Retórica
 Lógica
 Comunicación digital
@@ -30,3 +31,12 @@ Lingüística digital
 Extranjerismos
 Historia y humanidades
 Lingüística forense
+Disponibilidad léxica
+Estudios de género
+Publicidad
+Lenguaje jurídico-judicial
+Lenguaje administrativo
+Lenguaje claro y accesible
+Estadística
+Análisis de errores 
+Recursos estilísticos y figuras retóricas
