@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { animate, motion, useMotionValue } from "framer-motion";
 import raw from "../../jerarquia.txt?raw";
-import { AUTOR, NOMBRE_ARCHIVO, TITULO } from "./config";
+import { NOMBRE_ARCHIVO, TITULO } from "./config";
 import { FORMATOS, descargar, type Formato } from "./exportar";
 import { buildTree, C, computeDelays, computeLayout, edgePath, parseHierarchy, type Layout, type Tree } from "./tree";
 
@@ -238,7 +238,6 @@ export default function App() {
         stats,
         fecha,
         nombre: NOMBRE_ARCHIVO,
-        autor: AUTOR,
       });
     } catch (e) {
       setAviso(`No se pudo generar el ${formato.toUpperCase()}: ${(e as Error).message}`);
@@ -440,7 +439,7 @@ Literatura -> Siglo XX -> Novela`}</pre>
           </motion.div>
         )}
       </div>
-      <footer>{TITULO} · {stats} · Autor: {AUTOR}</footer>
+      <footer>{TITULO} · {stats}</footer>
     </div>
   );
 }

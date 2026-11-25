@@ -63,7 +63,6 @@ export interface DatosExportacion {
   stats: string;
   fecha: string;
   nombre: string;
-  autor: string;
 }
 
 export function construirHtml(tree: Tree, layout: Layout, datos: DatosExportacion): string {
@@ -113,7 +112,7 @@ export function construirHtml(tree: Tree, layout: Layout, datos: DatosExportacio
     <span class="hint">Arrastra para desplazar · Ctrl + rueda para zoom</span>
   </div>
   <div class="viewport" id="vp"><div class="world" id="world">${svg}</div></div>
-  <footer>${esc(datos.titulo)} · ${esc(datos.stats)} · Autor: ${esc(datos.autor)}</footer>
+  <footer>${esc(datos.titulo)} · ${esc(datos.stats)}</footer>
 </div>
 <script>
 (function () {
