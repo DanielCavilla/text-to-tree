@@ -108,7 +108,6 @@ export function construirHtml(tree: Tree, layout: Layout, datos: DatosExportacio
     <span class="zoom" id="zoom">100%</span>
     <button id="in" title="Acercar">+</button>
     <button id="fit">Ajustar al ancho</button>
-    <button id="one">100%</button>
     <span class="hint">Arrastra para desplazar · Ctrl + rueda para zoom</span>
   </div>
   <div class="viewport" id="vp"><div class="world" id="world">${svg}</div></div>
@@ -138,7 +137,6 @@ export function construirHtml(tree: Tree, layout: Layout, datos: DatosExportacio
   function centerZoom(factor) { zoom(factor, vp.clientWidth / 2, vp.clientHeight / 2); }
   document.getElementById("in").onclick = function () { centerZoom(1.25); };
   document.getElementById("out").onclick = function () { centerZoom(1 / 1.25); };
-  document.getElementById("one").onclick = function () { centerZoom(1 / s); };
   document.getElementById("fit").onclick = fit;
   vp.addEventListener("wheel", function (e) {
     e.preventDefault();

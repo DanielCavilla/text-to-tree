@@ -119,14 +119,6 @@ export default function App() {
     goTo(cx - (cx - px.get()) * k, cy - (cy - py.get()) * k, s1, { duration: REDUCED ? 0 : 0.3, ease: EASE });
   };
 
-  const reset100 = () => {
-    const el = vpRef.current!;
-    const cx = el.clientWidth / 2;
-    const cy = el.clientHeight / 2;
-    const k = 1 / ps.get();
-    goTo(cx - (cx - px.get()) * k, cy - (cy - py.get()) * k, 1, { duration: REDUCED ? 0 : 0.3, ease: EASE });
-  };
-
   const applyCollapsed = (next: Set<number>, anchorId: number | null) => {
     const nl = computeLayout(tree, next);
     const anchorDepth = anchorId === null ? -1 : tree.nodes[anchorId].depth;
@@ -292,7 +284,6 @@ export default function App() {
         <span className="zoom" ref={zoomRef}>100%</span>
         <button onClick={() => zoomButton(1.25)} title="Acercar">+</button>
         <button onClick={() => fit(layout, true)}>Ajustar</button>
-        <button onClick={reset100}>100%</button>
         <span className="sep" />
         <button onClick={expandAll}>Expandir todo</button>
         <button onClick={collapseAll}>Contraer todo</button>
