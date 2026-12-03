@@ -27,8 +27,7 @@ Documentación
 Antropología -> Antropología lingüística
 Teorías y metodologías lingüísticas
 Teoría del lenguaje y lingüística general
-Didáctica -> Enseñanza de lenguas
-Enseñanza de lenguas -> ELE
+Didáctica -> Enseñanza de lenguas  -> ELE
 Retórica
 Lógica
 Comunicación digital
