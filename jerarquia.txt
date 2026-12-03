@@ -8,10 +8,9 @@ Terminología -> Terminografía
 Filología -> Gramática
 Filología -> Filología Hispánica
 Filología -> Filología Clásica
-Filología -> Literatura
-Literatura -> Narrativa
-Literatura -> Poesía
-Literatura -> Teatro
+Filología -> Literatura -> Narrativa
+Filología -> Literatura -> Poesía
+Filología -> Literatura -> Teatro
 Lingüística de corpus
 Fonética y fonología
 Traducción y traductología
