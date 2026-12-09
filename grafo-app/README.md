@@ -1,11 +1,8 @@
-# ⚛️ Grafo de materias (React + Vite)
+# ⚛️ Generador de árboles jerárquicos (React + Vite)
 
-App web para visualizar el árbol de `jerarquia.txt`, desplegada en Vercel:
-animaciones fluidas, zoom, paneo, nodos plegables y descarga de archivos
-estáticos.
+App web para visualizar el árbol generado a partir de un archivo de texto (`jerarquia.txt`), desplegada en Vercel: animaciones fluidas, zoom, paneo, nodos plegables y descarga estática en PNG y HTML.
 
-Para una descripción completa del repositorio, consulta el
-[README principal](../README.md).
+Para una descripción completa del repositorio y uso general, consulta el [README principal](../README.md).
 
 ## Estructura
 
@@ -19,36 +16,29 @@ grafo-app/
     ├── main.tsx
     ├── App.tsx         # interacción, zoom/paneo y animaciones
     ├── tree.ts         # parseo, layout y escalonado de animaciones
-    ├── exportar.ts     # generación de PNG/SVG/PDF/HTML estáticos
+    ├── exportar.ts     # generación de PNG y HTML estáticos
     ├── config.ts       # título y nombre de archivos
     └── styles.css      # colores y diseño
 ```
 
 ## Datos
 
-No hay copia local de la jerarquía: `src/App.tsx` importa directamente
-`../jerarquia.txt` (la única fuente de datos del repositorio). Edita ese archivo
-en la raíz para cambiar el árbol.
+`src/App.tsx` importa directamente el archivo modelo `../jerarquia.txt` situado en la raíz del repositorio como fuente de datos inicial.
 
 ## ⬇️ Descargas
 
-El menú **Descargar** de la barra genera, en el navegador y a partir del árbol
-completo, estos archivos estáticos:
+El menú **Descargar** de la barra genera, en el navegador y a partir del árbol completo, dos formatos estáticos:
 
-- `grafo_materias.png`
-- `grafo_materias.svg`
-- `grafo_materias.pdf`
-- `grafo_materias.html` (zoom, desplazamiento y ajuste al ancho; sin animaciones)
+- **PNG**: Imagen de alta resolución del grafo completo.
+- **HTML**: Página web autocontenida con zoom, desplazamiento y ajuste al ancho (sin animaciones ni nodos plegables, ideal para compartir).
 
-El nombre base se configura con `NOMBRE_ARCHIVO` en `src/config.ts`.
+El nombre base de los archivos descargados se configura con `NOMBRE_ARCHIVO` en `src/config.ts`.
 
 ## Personalización
 
 - Título: `TITULO` en `src/config.ts`.
 - Colores: variables CSS en `src/styles.css`.
-- Animación: `DUR` y `EASE` en `src/App.tsx`; `step` en `computeDelays`
-  (`src/tree.ts`, `0` desactiva el escalonado); `scale: vis ? 1 : 0.7` en
-  `src/App.tsx` para los nodos ocultos.
+- Animación: `DUR` y `EASE` en `src/App.tsx`; `step` en `computeDelays` (`src/tree.ts`).
 
 ## Desarrollo local
 
@@ -63,17 +53,6 @@ npm run preview   # previsualizar dist/
 
 ## Vercel
 
-En vercel.com/new, importa el repositorio y configura **Root Directory =
-`grafo-app`**. `vercel.json` fija el preset de Vite, el comando de build y la
-carpeta `dist/`. Vercel no usa `vercel.json` para elegir el Root Directory:
-hay que indicarlo en los ajustes del proyecto.
+En vercel.com/new, importa el repositorio y configura **Root Directory = `grafo-app`**. `vercel.json` fija el preset de Vite, el comando de build y la carpeta `dist/`.
 
-Mantén activada **Include source files outside of the Root Directory in the
-Build Step** (es el valor por defecto) porque la app importa `../jerarquia.txt`.
-
-Desde la carpeta de la app también puedes desplegar con la CLI:
-
-```bash
-npx vercel          # vista previa
-npx vercel --prod   # producción
-```
+Mantén activada **Include source files outside of the Root Directory in the Build Step** (por defecto) porque la app importa `../jerarquia.txt`.
