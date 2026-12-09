@@ -1,8 +1,8 @@
 import { C, bandMetrics, edgePath, getNodeTheme, type Layout, type Tree } from "./tree";
 
-export type Formato = "png" | "svg" | "pdf" | "html";
+export type Formato = "png" | "html";
 
-export const FORMATOS: Formato[] = ["png", "svg", "pdf", "html"];
+export const FORMATOS: Formato[] = ["png", "html"];
 
 const COLOR = {
   canvas: "#F7F2DF",
@@ -283,13 +283,6 @@ export async function descargar(
   layout: Layout,
   datos: DatosExportacion
 ): Promise<void> {
-  if (formato === "svg") {
-    guardar(
-      new Blob([construirSvg(tree, layout)], { type: "image/svg+xml;charset=utf-8" }),
-      `${datos.nombre}.svg`
-    );
-    return;
-  }
   if (formato === "html") {
     guardar(
       new Blob([construirHtml(tree, layout, datos)], { type: "text/html;charset=utf-8" }),
@@ -298,19 +291,7 @@ export async function descargar(
     return;
   }
   const canvas = await svgACanvas(construirSvg(tree, layout), layout.width, layout.height);
-  if (formato === "png") {
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-    if (!blob) throw new Error("no se pudo generar el PNG");
-    guardar(blob, `${datos.nombre}.png`);
-    return;
-  }
-  const { jsPDF } = await import("jspdf");
-  const pdf = new jsPDF({
-    orientation: layout.width >= layout.height ? "landscape" : "portrait",
-    unit: "px",
-    format: [layout.width, layout.height],
-    compress: true,
-  });
-  pdf.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, layout.width, layout.height);
-  pdf.save(`${datos.nombre}.pdf`);
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+  if (!blob) throw new Error("no se pudo generar el PNG");
+  guardar(blob, `${datos.nombre}.png`);
 }

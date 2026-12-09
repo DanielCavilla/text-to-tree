@@ -1,116 +1,78 @@
-# 🌳 Árbol de materias
+# 🌳 Generador de árboles jerárquicos (Text-to-Tree)
 
-Árbol jerárquico generado a partir de un **único** archivo de texto,
-`jerarquia.txt`. Se visualiza en la **app web desplegada en Vercel**, con
-animaciones fluidas, zoom, desplazamiento, nodos plegables y descarga de
-archivos estáticos (PNG, SVG, PDF y HTML).
+Generador web interactivo que convierte listas de texto plano en diagramas de árboles jerárquicos limpios, elegantes y navegables. Funciona cargando un archivo `.txt` de jerarquías o editando el modelo de ejemplo incluido.
 
-## 📁 Estructura del repositorio
+[![Desplegado en Vercel](https://img.shields.io/badge/Desplegado%20en-Vercel-black?style=flat&logo=vercel)](https://vercel.com)
+[![Licencia MIT](https://img.shields.io/badge/Licencia-MIT-blue.svg)](LICENCE)
 
-```text
-text-to-tree/
-├── jerarquia.txt             # única fuente de datos
-├── grafo-app/                # app web (Vercel)
-│   ├── index.html            # entrada de Vite
-│   ├── package.json
-│   ├── vite.config.ts
-│   ├── vercel.json           # framework, build y salida en Vercel
-│   └── src/
-│       ├── main.tsx
-│       ├── App.tsx           # interacción y animaciones
-│       ├── tree.ts           # parseo, layout y escalonado
-│       ├── exportar.ts       # descargas estáticas
-│       ├── config.ts         # título y nombre de archivos
-│       └── styles.css
-├── .gitignore
-├── LICENCE
-└── README.md
-```
+---
 
-## 📥 Entrada (única fuente de datos)
+## ✨ Características principales
 
-Edita `jerarquia.txt` en la raíz. Cada línea es una rama y los nodos se separan
-con `->` (también se aceptan `-->`, `→`, `=>` y `›`).
+- **Estructura por líneas**: Define cualquier taxonomía, organigrama, mapa conceptual o árbol temático escribiendo ramas línea a línea.
+- **Interactividad fluida**: Desplazamiento libre (paneo), zoom con rueda o gestos táctiles, expansión y contracción de ramas con un clic, y contadores de nodos ocultos.
+- **Diseño profesional**: Estética de editor de grafos con lienzo cuadriculado, bandas numeradas por capas, colores adaptativos según profundidad y fuentes tipográficas elegantes (*Lora* y *Plus Jakarta Sans*).
+- **Carga de archivos locales**: Selecciona cualquier archivo de texto (`.txt`) desde la barra de herramientas superior para visualizar tu propio árbol al instante.
+- **Exportación estática**: Descarga el grafo completo en formato **PNG** (alta resolución) o como una página web interactiva **HTML** autocontenida que puedes compartir o abrir sin depender del servidor.
+
+---
+
+## 📥 Formato del archivo de jerarquía
+
+El repositorio incluye un archivo modelo (`jerarquia.txt`) en la raíz como ejemplo. Cada línea representa una rama completa desde la raíz hasta las hojas, separando los niveles con el símbolo `->` (también se admiten `-->`, `→`, `=>` y `›`):
 
 ```text
-Lingüística -> Lingüística computacional -> Procesamiento del habla
-Informática -> Desarrollo web -> Backend
-Informática -> Ciberseguridad
-Biología -> Zoología
-Matemáticas
+Filología -> Filología Clásica
+Filología -> Literatura -> Narrativa
+Filología -> Literatura -> Poesía
+Lingüística de corpus
+Fonética y fonología
 ```
 
-Reglas del formato:
+### Reglas básicas:
+1. **Ramas completas**: Escribe una ruta por línea. Los nodos con idéntico nombre en el mismo nivel se unen automáticamente formando el árbol.
+2. **Nodos individuales**: Una línea con un único texto crea un elemento raíz sin hijos.
+3. **Comentarios y espacios**: Las líneas vacías y las que comienzan por `#` son ignoradas.
 
-- Puedes usar tantos niveles como necesites: `capa 1 -> capa 2 -> capa 3 -> ...`.
-- Una línea con un único nodo representa una materia primaria sin hijos.
-- Los nodos hermanos se declaran en líneas distintas.
-- Las líneas vacías y las que empiezan por `#` se ignoran.
+---
 
-El contenido no está ligado a ningún campo: sustituye el archivo por tus propias
-ramas (materias, temas, categorías, fases, conceptos...). La app importa este
-mismo archivo, así que un cambio se refleja directamente en la web.
+## 🚀 Uso rápido y desarrollo local
 
-## ⚛️ App web
+La aplicación está construida con **React**, **Vite** y **Framer Motion**.
 
-React + Vite + Framer Motion. Incluye paneo con ratón/dedo, zoom con rueda o
-pellizco, ajustar/100 %, expandir y contraer todo, marcadores con el número de
-descendientes ocultos, acceso por teclado y respeto a `prefers-reduced-motion`.
+### Requisitos previos
+- Node.js (versión 18 o superior recomendada).
 
-### Requisitos y uso local
-
-Requiere Node.js 18 o superior (recomendado 20/22 LTS).
+### Pasos para iniciar en local:
 
 ```bash
+# 1. Entrar en la carpeta de la aplicación
 cd grafo-app
+
+# 2. Instalar dependencias
 npm install
-npm run dev       # servidor de desarrollo
-npm run build     # tsc --noEmit + vite build → dist/
-npm run preview   # previsualizar dist/
+
+# 3. Iniciar el servidor de desarrollo
+npm run dev
 ```
 
-### ⬇️ Descargas
-
-El botón **Descargar** de la barra de herramientas ofrece cuatro archivos
-estáticos, generados en el navegador a partir del árbol completo (los nodos que
-estén plegados en pantalla no afectan al archivo):
-
-- `grafo_text-to-tree.png`
-- `grafo_text-to-tree.svg`
-- `grafo_text-to-tree.pdf`
-- `grafo_text-to-tree.html` (zoom con rueda, paneo con arrastre y ajuste al
-  ancho desde el navegador; sin animaciones ni nodos plegables)
-
-Se pueden abrir, imprimir o compartir sin necesidad de la app. El nombre base
-se cambia en `grafo-app/src/config.ts` (`NOMBRE_ARCHIVO`).
-
-### Personalización
-
-- **Datos**: edita `jerarquia.txt` en la raíz.
-- **Título y nombre de archivos**: `src/config.ts`.
-- **Colores y diseño**: variables CSS en `src/styles.css`.
-- **Animación**: `DUR` y `EASE` en `src/App.tsx`; `step` en `computeDelays`
-  (`src/tree.ts`, `0` desactiva el escalonado);
-  `scale: vis ? 1 : 0.7` en `src/App.tsx` para los nodos ocultos.
-
-### Despliegue en Vercel
-
-En vercel.com/new, importa el repositorio y configura **Root Directory =
-`grafo-app`**. `vercel.json` fija el preset de Vite, `npm run build` y la salida
-`dist/`. Mantén activada la opción **Include source files outside of the Root
-Directory in the Build Step** (viene activada por defecto): la app lee
-`../jerarquia.txt`, que está fuera de `grafo-app/`.
-
-Desde la carpeta de la app también puedes desplegar con la CLI:
-
+### Comandos de compilación:
 ```bash
-cd grafo-app
-npx vercel          # vista previa
-npx vercel --prod   # producción
+npm run build     # Compila y comprueba tipos (genera dist/)
+npm run preview   # Previsualiza la versión de producción
 ```
 
-Tras cada `git push` a la rama principal, Vercel regenera la app.
+---
+
+## 🌐 Despliegue en Vercel
+
+Dado que la app está preparada para Vercel:
+1. Importa el repositorio en [Vercel](https://vercel.com/new).
+2. Configura el **Root Directory** como `grafo-app`.
+3. Asegúrate de que la opción **"Include source files outside of the Root Directory in the Build Step"** esté habilitada (por defecto), de modo que pueda leer el archivo `jerarquia.txt` situado en la raíz.
+
+---
 
 ## 📄 Licencia
 
-MIT. Consulta el archivo [`LICENCE`](LICENCE).
+Distribuido bajo la licencia MIT. Consulta el archivo [`LICENCE`](LICENCE) para más detalles.
