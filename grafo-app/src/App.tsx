@@ -3,7 +3,18 @@ import { animate, motion, useMotionValue } from "framer-motion";
 import raw from "../../jerarquia.txt?raw";
 import { NOMBRE_ARCHIVO, TITULO } from "./config";
 import { FORMATOS, descargar, type Formato } from "./exportar";
-import { buildTree, C, computeDelays, computeLayout, edgePath, parseHierarchy, type Layout, type Tree } from "./tree";
+import {
+  C,
+  bandMetrics,
+  buildTree,
+  computeDelays,
+  computeLayout,
+  edgePath,
+  getNodeTheme,
+  parseHierarchy,
+  type Layout,
+  type Tree,
+} from "./tree";
 
 const EASE = [0.32, 0.72, 0, 1] as const;
 const DUR = 0.55;
@@ -28,13 +39,71 @@ function nodeTransition(delay: number, entering: boolean) {
   if (REDUCED) return { duration: 0 };
   return {
     default: { duration: DUR, ease: EASE, delay },
-    opacity: { duration: 0.32, ease: "easeOut" as const, delay: delay + (entering ? 0.1 : 0) },
+    opacity: { duration: 0.32, ease: "easeOut" as const, delay: delay + (entering ? 0.08 : 0) },
   };
 }
 
 function fitTarget(l: Layout, vw: number, vh: number) {
-  const s = clamp(Math.min((vw - 32) / l.width, (vh - 32) / l.height, 1.2), MIN_S, MAX_S);
-  return { s, x: (vw - l.width * s) / 2, y: 16 };
+  const s = clamp(Math.min((vw - 48) / l.width, (vh - 48) / l.height, 1.25), MIN_S, MAX_S);
+  return { s, x: (vw - l.width * s) / 2, y: Math.max(16, (vh - l.height * s) / 2) };
+}
+
+/* Iconos SVG alineados con el diseño */
+function BrandIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#084552" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="9" y="3" width="6" height="5" rx="1.5" />
+      <rect x="3" y="16" width="6" height="5" rx="1.5" />
+      <rect x="15" y="16" width="6" height="5" rx="1.5" />
+      <path d="M12 8v4" />
+      <path d="M6 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2" />
+    </svg>
+  );
+}
+
+function ExpandIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="7 15 12 20 17 15" />
+      <polyline points="7 9 12 4 17 9" />
+    </svg>
+  );
+}
+
+function CollapseIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="7 4 12 9 17 4" />
+      <polyline points="7 20 12 15 17 20" />
+    </svg>
+  );
+}
+
+function UploadIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+      <polyline points="7 9 12 4 17 9" />
+      <line x1="12" y1="4" x2="12" y2="16" />
+    </svg>
+  );
+}
+
+function RefreshIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="23 4 23 10 17 10" />
+      <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+    </svg>
+  );
+}
+
+function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg className={`chevron ${open ? "open" : ""}`} width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="6 9 12 15 18 9" />
+    </svg>
+  );
 }
 
 export default function App() {
@@ -53,6 +122,9 @@ export default function App() {
 
   const vpRef = useRef<HTMLDivElement>(null);
   const zoomRef = useRef<HTMLSpanElement>(null);
+  const downloadRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const px = useMotionValue(0);
   const py = useMotionValue(0);
   const ps = useMotionValue(1);
@@ -100,6 +172,18 @@ export default function App() {
     return ps.on("change", paint);
   }, [ps]);
 
+  // Cierre del menú de descarga al hacer clic fuera
+  useEffect(() => {
+    if (!menuAbierto) return;
+    const clickOutside = (e: MouseEvent) => {
+      if (downloadRef.current && !downloadRef.current.contains(e.target as Node)) {
+        setMenuAbierto(false);
+      }
+    };
+    window.addEventListener("pointerdown", clickOutside);
+    return () => window.removeEventListener("pointerdown", clickOutside);
+  }, [menuAbierto]);
+
   const zoomAt = (factor: number, cx: number, cy: number) => {
     const s0 = ps.get();
     const s1 = clamp(s0 * factor, MIN_S, MAX_S);
@@ -127,7 +211,6 @@ export default function App() {
     if (anchorId === null) {
       fit(nl, true);
     } else {
-      // El nodo pulsado se queda quieto en pantalla mientras el resto se reorganiza.
       const dx = (layout.pos[anchorId].x - nl.pos[anchorId].x) * ps.get();
       goTo(px.get() + dx, py.get(), ps.get());
     }
@@ -145,7 +228,7 @@ export default function App() {
   const collapseAll = () =>
     applyCollapsed(new Set(tree.roots.filter((r) => tree.nodes[r].children.length)), null);
 
-  // Rueda: zoom centrado en el puntero.
+  // Rueda: zoom centrado en el puntero
   useEffect(() => {
     const el = vpRef.current!;
     const onWheel = (e: WheelEvent) => {
@@ -161,7 +244,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Arrastre con ratón/dedo y pellizco con dos dedos.
+  // Arrastre con ratón/dedo y pellizco con dos dedos
   const pts = useRef(new Map<number, { x: number; y: number }>());
   const start = useRef({ x: 0, y: 0 });
   const onPointerDown = (e: React.PointerEvent) => {
@@ -269,54 +352,120 @@ export default function App() {
     return n;
   };
 
+  // Capas visibles actualmente según el layout
+  const visibleDepths = useMemo(() => {
+    const depths: number[] = [];
+    for (let d = 0; d < layout.visibleLayers; d++) {
+      depths.push(d);
+    }
+    return depths;
+  }, [layout.visibleLayers]);
+
   return (
     <div className="frame">
       <header>
-        <h1>{TITULO}</h1>
+        <div className="brand">
+          <div className="brand-icon" aria-hidden="true">
+            <BrandIcon />
+          </div>
+          <h1>{TITULO}</h1>
+        </div>
         <div className="meta">
-          <strong>{tree.roots.length} materias</strong> · {tree.nodes.length} nodos · {tree.maxDepth + 1} capas
-          <br />
-          Generado el {fecha}
+          <span className="stat-pill">
+            <strong>{tree.roots.length}</strong> materias
+          </span>
+          <span className="stat-pill">
+            <strong>{tree.nodes.length}</strong> nodos
+          </span>
+          <span className="stat-pill">
+            <strong>{tree.maxDepth + 1}</strong> capas
+          </span>
+          <span className="fecha">Generado el {fecha}</span>
         </div>
       </header>
+
       <div className="toolbar">
-        <button onClick={() => zoomButton(1 / 1.25)} title="Alejar">−</button>
-        <span className="zoom" ref={zoomRef}>100%</span>
-        <button onClick={() => zoomButton(1.25)} title="Acercar">+</button>
-        <button onClick={() => fit(layout, true)}>Ajustar</button>
+        <div className="zoom-group">
+          <button onClick={() => zoomButton(1 / 1.25)} title="Alejar">−</button>
+          <span className="zoom" ref={zoomRef}>100%</span>
+          <button onClick={() => zoomButton(1.25)} title="Acercar">+</button>
+          <span className="zoom-div" />
+          <button className="zoom-fit" onClick={() => fit(layout, true)}>Ajustar</button>
+        </div>
+
         <span className="sep" />
-        <button onClick={expandAll}>Expandir todo</button>
-        <button onClick={collapseAll}>Contraer todo</button>
+
+        <button className="tool-btn" onClick={expandAll} title="Expandir todos los nodos">
+          <ExpandIcon />
+          <span>Expandir todo</span>
+        </button>
+        <button className="tool-btn" onClick={collapseAll} title="Contraer todas las ramas">
+          <CollapseIcon />
+          <span>Contraer todo</span>
+        </button>
+
         <span className="sep" />
-        <input
-          className="archivo"
-          type="file"
-          accept=".txt,text/plain"
-          aria-label="Archivo TXT de jerarquía"
-          onChange={(e) => setArchivo(e.target.files?.[0] ?? null)}
-        />
+
+        <div
+          className="file-group"
+          onClick={() => fileInputRef.current?.click()}
+          title="Seleccionar un archivo TXT con tu jerarquía"
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
+        >
+          <span className="file-btn">
+            <UploadIcon />
+            <span>Elegir archivo</span>
+          </span>
+          <span className={`file-name ${archivo ? "selected" : ""}`}>
+            {archivo ? archivo.name : "Ningún archivo seleccionado"}
+          </span>
+          <input
+            ref={fileInputRef}
+            className="archivo-hidden"
+            type="file"
+            accept=".txt,text/plain"
+            aria-label="Archivo TXT de jerarquía"
+            onChange={(e) => setArchivo(e.target.files?.[0] ?? null)}
+          />
+        </div>
+
         <button
+          className="tool-btn primary"
           onClick={cargarArchivo}
           disabled={!archivo || actualizando}
+          data-busy={actualizando}
           title="Reemplazar el grafo con el TXT seleccionado"
         >
-          {actualizando ? "Actualizando…" : "Actualizar grafo"}
+          <RefreshIcon />
+          <span>{actualizando ? "Actualizando…" : "Actualizar grafo"}</span>
         </button>
+
         <button
+          className={`tool-btn ${ayudaAbierta ? "active" : ""}`}
           onClick={() => setAyudaAbierta((abierta) => !abierta)}
           aria-expanded={ayudaAbierta}
           title="Ver instrucciones para preparar el TXT"
         >
-          {ayudaAbierta ? "Ayuda ▴" : "Ayuda ▾"}
+          <span>Ayuda</span>
+          <Chevron open={ayudaAbierta} />
         </button>
-        <span className="sep" />
-        <div className="download">
+
+        <div className="download" ref={downloadRef}>
           <button
+            className={`tool-btn ${menuAbierto ? "active" : ""}`}
             onClick={() => setMenuAbierto((abierto) => !abierto)}
             aria-expanded={menuAbierto}
             title="Descargar el grafo en un archivo estático"
           >
-            Descargar ▾
+            <span>Descargar</span>
+            <Chevron open={menuAbierto} />
           </button>
           {menuAbierto && (
             <div className="download-menu">
@@ -332,8 +481,14 @@ export default function App() {
             </div>
           )}
         </div>
+
         {aviso && <span className="aviso" role="alert">{aviso}</span>}
-        <span className="hint">Clic en un nodo para plegarlo · Arrastra · Ctrl + rueda o pellizco para zoom</span>
+
+        <span className="hint">
+          Clic en un nodo para plegarlo · Arrastra
+          <br />
+          Ctrl + rueda o pellizco para zoom
+        </span>
       </div>
 
       {ayudaAbierta && (
@@ -367,6 +522,31 @@ Literatura -> Siglo XX -> Novela`}</pre>
           <p className="error">{error}</p>
         ) : (
           <motion.div className="world" style={{ x: px, y: py, scale: ps, originX: 0, originY: 0 }}>
+            {/* Bandas de fondo por cada capa */}
+            {visibleDepths.map((d) => {
+              const band = bandMetrics(d, layout.width);
+              return (
+                <motion.div
+                  key={`band-${d}`}
+                  className="layer-band"
+                  initial={false}
+                  animate={{
+                    width: band.width,
+                    opacity: 1,
+                  }}
+                  transition={{ duration: REDUCED ? 0 : DUR, ease: EASE }}
+                  style={{
+                    left: band.x,
+                    top: band.y,
+                    height: band.height,
+                  }}
+                >
+                  <span className="layer-label">CAPA {d + 1}</span>
+                </motion.div>
+              );
+            })}
+
+            {/* Aristas del árbol */}
             <svg className="edges" width="1" height="1">
               {tree.nodes
                 .filter((n) => n.parent !== null)
@@ -380,15 +560,19 @@ Literatura -> Siglo XX -> Novela`}</pre>
                   />
                 ))}
             </svg>
+
+            {/* Cajas de nodos */}
             {tree.nodes.map((n) => {
               const vis = layout.visible[n.id];
               const has = n.children.length > 0;
               const isCollapsed = collapsed.has(n.id);
               const p = layout.pos[n.id];
+              const theme = getNodeTheme(n);
+
               return (
                 <motion.div
                   key={n.id}
-                  className={"box" + (n.depth === 0 ? " root" : "") + (has ? " has-children" : "")}
+                  className={"box" + (has ? " has-children" : "")}
                   role={has ? "button" : undefined}
                   tabIndex={vis && has ? 0 : -1}
                   aria-hidden={!vis}
@@ -405,6 +589,9 @@ Literatura -> Siglo XX -> Novela`}</pre>
                   style={{
                     width: n.w,
                     height: C.BOX_H,
+                    backgroundColor: theme.bg,
+                    borderColor: theme.border,
+                    color: theme.text,
                     zIndex: 100 - n.depth,
                     pointerEvents: vis ? "auto" : "none",
                   }}
@@ -417,7 +604,11 @@ Literatura -> Siglo XX -> Novela`}</pre>
                     }
                   }}
                 >
-                  <span className="label">{n.name}</span>
+                  <span className="label">
+                    {n.lines.map((line, idx) => (
+                      <span key={idx} className="label-line">{line}</span>
+                    ))}
+                  </span>
                   {has && (
                     <span className={"mark" + (isCollapsed ? " closed" : "")}>
                       {isCollapsed ? "+" : "−"}
