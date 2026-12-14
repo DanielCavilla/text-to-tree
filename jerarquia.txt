@@ -1,33 +1,38 @@
 Sociolingüística y dialectología
-Semántica
+Semántica -> Semántica léxica
 Sintaxis
-Pragmática
-Análisis del discurso
 Morfología
+Fonética y fonología
+Pragmática
+Lingüística del texto y análisis del discurso -> Análisis crítico del discurso -> Discurso político
+Lingüística del texto y análisis del discurso -> Análisis crítico del discurso -> Discurso antimigratorio
+Lingüística del texto y análisis del discurso -> Lingüística de la comunicación y géneros discursivos
+Lingüística del texto y análisis del discurso -> Análisis de la conversación
 Terminología -> Terminografía
-Filología -> Gramática
-Filología -> Filología Hispánica
-Filología -> Filología Clásica
+Lexicografía
+Semiótica y Semiología
 Filología -> Literatura -> Narrativa
 Filología -> Literatura -> Poesía
 Filología -> Literatura -> Teatro
+Filología -> Gramática
+Filología -> Filología Hispánica
+Filología -> Filología Clásica
 Lingüística de corpus
-Fonética y fonología
 Traducción y traductología
 Neología
-Psicolingüística 
-Lingüística clínica y logopedia
-Neurolingüística y biolingüística 
+Psicolingüística y neurolingüística 
+Lingüística clínica -> Logopedia 
+Biolingüística 
 Lingüística experimental
+Historia e historiografía de la lingüística
 Filosofía -> Filosofía del lenguaje
 Etimología
 Lingüística computacional y PLN
 Documentación
 Antropología -> Antropología lingüística
-Teorías y metodologías lingüísticas
-Teoría del lenguaje y lingüística general
-Didáctica -> Enseñanza de lenguas  -> ELE
-Retórica
+Teorías lingüísticas 
+Teoría del Lenguaje y conceptos de Lingüística General
+Didáctica y enseñanza de lenguas
 Lógica
 Comunicación digital
 Lingüística contrastiva
@@ -37,10 +42,16 @@ Historia y humanidades
 Lingüística forense
 Disponibilidad léxica
 Estudios de género
-Publicidad
-Lenguaje jurídico-judicial
-Lenguaje administrativo
+Lenguajes y discursos especializados -> Lenguaje jurídico-judicial
+Lenguajes y discursos especializados -> Lenguaje administrativo
+Lenguajes y discursos especializados -> Lenguaje científico-técnico
+Ciencias de la comunicación -> Publicidad y marketing
+Ciencias de la comunicación -> Comunicación audiovisual
+Ciencias de la comunicación -> Periodismo
+Ciencias de la comunicación -> Ciencias políticas
+Retórica y estilística -> Recursos estilísticos  y figuras retóricas 
+Retórica y estilística -> Teoría de la literatura -> Narratología
+Retórica y estilística -> Teoría de la literatura -> Poética
 Lenguaje claro y accesible
 Estadística
-Análisis de errores 
-Recursos estilísticos  y figuras retóricas
+Análisis de errores
