@@ -13,7 +13,7 @@ export const C = {
 };
 
 export const FONT = '600 13.5px "Plus Jakarta Sans", "Segoe UI", Arial, Helvetica, sans-serif';
-const SEPARADOR = /\s*(?:->|-->|→|=>|›)\s*/;
+const SEPARADOR = /\s*(?:->|--!?>|→|=>|›)\s*/;
 
 export interface NodeTheme {
   bg: string;
